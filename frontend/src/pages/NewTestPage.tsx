@@ -59,7 +59,7 @@ export function NewTestPage() {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="space-y-6 max-lg:contents">
         <LoadTestForm
           key={selected?.id ?? 'new'}

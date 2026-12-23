@@ -40,8 +40,9 @@ export function MetricChart({ title, samples, series, formatValue, formatAxis }:
             <XAxis
               dataKey={toSeconds}
               type="number"
-              domain={[0, 'dataMax']}
-              tickFormatter={(seconds: number) => `${Math.round(seconds)} s`}
+              domain={[0, Math.ceil]}
+              allowDecimals={false}
+              tickFormatter={(seconds: number) => `${seconds} s`}
               tick={AXIS_TEXT}
               tickLine={false}
               axisLine={{ stroke: 'var(--color-line)' }}
