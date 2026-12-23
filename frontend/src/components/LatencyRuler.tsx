@@ -1,5 +1,5 @@
 import type { MetricsTotals } from '../types/run'
-import { formatLatency } from '../utils/format'
+import { formatLatency, formatLatencyTick } from '../utils/format'
 import { createLogScale } from '../utils/logScale'
 
 export type RulerLatencies = Pick<MetricsTotals, 'minUs' | 'p50Us' | 'p95Us' | 'p99Us' | 'maxUs'>
@@ -44,7 +44,7 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
               index === scale.ticks.length - 1 ? 'right-1.5' : 'left-1.5'
             } ${hasRoomForLabel(index, scale.ticks.length) ? '' : 'hidden'}`}
           >
-            {formatTick(tick)}
+            {formatLatencyTick(tick)}
           </span>
         </div>
       ))}
@@ -69,8 +69,4 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
 
 function hasRoomForLabel(index: number, tickCount: number): boolean {
   return tickCount <= MAX_LABELS || index % Math.ceil(tickCount / MAX_LABELS) === 0
-}
-
-function formatTick(micros: number): string {
-  return micros >= 1_000_000 ? `${micros / 1_000_000} s` : `${micros / 1_000} ms`
 }

@@ -29,6 +29,12 @@ export function formatLatency(micros: number | null): string {
   return `${millis.toFixed(Math.abs(millis) < 10 ? 2 : Math.abs(millis) < 100 ? 1 : 0)} ms`
 }
 
+export function formatLatencyTick(micros: number): string {
+  return micros >= MICROS_PER_SECOND
+    ? `${decimalFormat.format(micros / MICROS_PER_SECOND)} s`
+    : `${decimalFormat.format(micros / MICROS_PER_MILLI)} ms`
+}
+
 export function formatPercent(fraction: number | null): string {
   if (fraction === null) {
     return MISSING_VALUE
