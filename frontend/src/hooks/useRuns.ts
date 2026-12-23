@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cancelRun, fetchRuns, startRun } from '../api/runs'
+import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { cancelRun, compareRuns, deleteRun, fetchRun, fetchRuns, startRun } from '../api/runs'
 import type { RunFilters } from '../types/run'
 import { queryKeys } from './queryKeys'
 
@@ -21,4 +21,26 @@ export function useStartRun() {
 
 export function useCancelRun() {
   return useMutation({ mutationFn: cancelRun })
+}
+
+export function useRun(runId: string) {
+  return useQuery({ queryKey: queryKeys.run(runId), queryFn: () => fetchRun(runId) })
+}
+
+export function useDeleteRun() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteRun,
+    onSuccess: (_, runId) => {
+      queryClient.removeQueries({ queryKey: queryKeys.run(runId) })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.runLists })
+    },
+  })
+}
+
+export function useRunComparison(baseline?: string, candidate?: string) {
+  return useQuery({
+    queryKey: queryKeys.comparison(baseline ?? '', candidate ?? ''),
+    queryFn: baseline && candidate ? () => compareRuns(baseline, candidate) : skipToken,
+  })
 }
