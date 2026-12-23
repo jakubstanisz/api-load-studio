@@ -2,6 +2,8 @@
 
 Configure an HTTP load test, run it on Java virtual threads, and watch throughput and latency percentiles live. Finished runs stay in the history, where you can compare and export them.
 
+![Live dashboard during a test with throughput, latency percentiles and status codes](docs/images/dashboard.png)
+
 - Load tests limited by time or by number of requests, with up to 1,000 virtual users
 - Live requests per second, p50, p95, p99 and status codes over Server-Sent Events
 - Run history with search, comparison of two runs, and JSON and CSV export
@@ -26,15 +28,25 @@ The stack starts with local default values. To change them, copy `.env.example` 
 
 ### Try the demo
 
-1. Open http://localhost:3000 and select **Fill with demo**, then **Save and run**.
+1. Open http://localhost:3000 and select **Run the demo**.
 2. Watch the metrics update every second. **Cancel run** stops the test and keeps its partial results.
-3. Change `delayMs=40` to `delayMs=120` in the target URL, then save and run the test again.
+3. Under **Saved tests**, open **Demo endpoint**. Change `delayMs=40` to `delayMs=120` in the target URL, then select **Save and run**.
 4. Open **History**, select both runs and choose **Compare selected**.
 5. Export a run as CSV (one row per second) or JSON (the complete result).
 
 The demo endpoint is `/api/demo/simulate`. It accepts `delayMs`, `jitterMs` and `errorRate`, a fraction from 0 to 1.
 
 The backend sends the requests, so `localhost` in a target URL means the backend itself. In Docker, that is the backend container and not your computer.
+
+## Screenshots
+
+Comparison of two runs, judged for each metric:
+
+![Comparison of two runs with the change of each metric and both latency spreads](docs/images/comparison.png)
+
+Run history on a phone:
+
+<img src="docs/images/history-mobile.png" alt="Run history as cards on a phone" width="320">
 
 ## Architecture
 
