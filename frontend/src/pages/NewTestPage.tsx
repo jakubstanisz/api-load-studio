@@ -1,31 +1,43 @@
 import { useState } from 'react'
 import { LoadTestForm } from '../components/LoadTestForm'
+import { SavedLoadTests } from '../components/SavedLoadTests'
 import { useSaveLoadTest, useSettings } from '../hooks/useLoadTests'
-import type { LoadTestRequest } from '../types/loadTest'
-import { EMPTY_FORM } from '../utils/loadTestForm'
+import type { LoadTest, LoadTestRequest } from '../types/loadTest'
+import { EMPTY_FORM, toFormValues } from '../utils/loadTestForm'
 
 export function NewTestPage() {
   const settings = useSettings()
   const saveLoadTest = useSaveLoadTest()
-  const [savedName, setSavedName] = useState<string>()
+  const [selected, setSelected] = useState<LoadTest>()
+
+  const select = (loadTest?: LoadTest) => {
+    saveLoadTest.reset()
+    setSelected(loadTest)
+  }
 
   const handleSubmit = (payload: LoadTestRequest) => {
-    saveLoadTest.mutate({ payload }, { onSuccess: (loadTest) => setSavedName(loadTest.name) })
+    saveLoadTest.mutate({ payload, id: selected?.id }, { onSuccess: setSelected })
   }
 
   return (
-    <div className="max-w-xl space-y-4">
+    <div className="max-w-xl space-y-6">
       <LoadTestForm
-        initialValues={EMPTY_FORM}
+        key={selected?.id ?? 'new'}
+        initialValues={selected ? toFormValues(selected.name, selected) : EMPTY_FORM}
         settings={settings.data}
-        isEditing={false}
+        isEditing={selected !== undefined}
         isPending={saveLoadTest.isPending}
         isRunActive={false}
         error={saveLoadTest.error}
         onSubmit={handleSubmit}
-        onReset={() => setSavedName(undefined)}
+        onReset={() => select()}
       />
-      {savedName && <p role="status">Saved “{savedName}”.</p>}
+      {saveLoadTest.isSuccess && <p role="status">Saved “{saveLoadTest.data.name}”.</p>}
+      <SavedLoadTests
+        selectedId={selected?.id}
+        onSelect={select}
+        onDeleted={(id) => id === selected?.id && select()}
+      />
     </div>
   )
 }
