@@ -7,7 +7,11 @@ import com.jakubstanisz.loadstudio.engine.MetricsSnapshot;
 record RunEvent(String name, String id, Object data, boolean last) {
 
     static RunEvent snapshot(RunDetailsResponse details) {
-        return new RunEvent("snapshot", String.valueOf(details.samples().size()), details, false);
+        return snapshot(details, false);
+    }
+
+    static RunEvent finalSnapshot(RunDetailsResponse details) {
+        return snapshot(details, true);
     }
 
     static RunEvent metrics(MetricsSnapshot metrics) {
@@ -16,5 +20,9 @@ record RunEvent(String name, String id, Object data, boolean last) {
 
     static RunEvent completed(RunResponse run) {
         return new RunEvent("completed", "completed", run, true);
+    }
+
+    private static RunEvent snapshot(RunDetailsResponse details, boolean last) {
+        return new RunEvent("snapshot", String.valueOf(details.samples().size()), details, last);
     }
 }
