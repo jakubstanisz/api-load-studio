@@ -158,3 +158,7 @@ With the Docker stack running, `./scripts/smoke-test.sh` checks it from end to e
 - **Targets must be on the allowlist.** Link-local addresses such as `169.254.169.254` are always blocked, and proxies and redirects are not used. An allowed name that changes its DNS address between the check and the request remains a risk, so allow only hosts you control.
 - **Saved tests keep header values as plain text**, because the test needs them. Run history and exports mask sensitive headers such as `Authorization`. Secrets in a URL or request body are not masked.
 - Test only systems that you own or have permission to test.
+
+## License
+
+Released under the [MIT License](LICENSE).
