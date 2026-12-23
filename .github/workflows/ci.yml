@@ -49,3 +49,16 @@ jobs:
       - run: npm test
       - name: Check types and build
         run: npm run build
+
+  docker:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - run: ./scripts/smoke-test.sh
+      - name: Show logs after a failure
+        if: failure()
+        run: docker compose logs
