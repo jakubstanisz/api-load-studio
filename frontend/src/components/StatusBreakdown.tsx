@@ -39,7 +39,7 @@ export function StatusBreakdown({ totals }: StatusBreakdownProps) {
       ) : (
         <ul className="space-y-3">
           {outcomes.map(({ label, count, color }) => (
-            <li key={label} className="grid grid-cols-[11rem_1fr_auto] items-center gap-4 text-sm max-sm:grid-cols-[1fr_auto]">
+            <li key={label} className="grid grid-cols-[11rem_1fr_9rem] items-center gap-4 text-sm max-sm:grid-cols-[1fr_auto]">
               <span>{label}</span>
               <span aria-hidden className="h-2 rounded-full bg-raised max-sm:order-last max-sm:col-span-2">
                 <span
