@@ -73,7 +73,7 @@ public class RunExecutionService {
     }
 
     public Optional<RunDetailsResponse> findLiveDetails(UUID runId) {
-        return Optional.ofNullable(liveRuns.get(runId)).map(LiveRun::details);
+        return findLiveRun(runId).map(LiveRun::details);
     }
 
     public RunResponse withLiveTotals(RunResponse run) {
@@ -82,16 +82,31 @@ public class RunExecutionService {
                 .orElse(run);
     }
 
-    private void completeRun(
-            UUID runId, RunOutcome outcome, MetricsTotals totals, List<MetricsSample> samples, String failureReason) {
+    Optional<LiveRun> findLiveRun(UUID runId) {
+        return Optional.ofNullable(liveRuns.get(runId));
+    }
+
+    private void completeRun(LiveRun liveRun, RunOutcome outcome, MetricsTotals totals, String failureReason) {
+        UUID runId = liveRun.id();
+        List<MetricsSample> samples = liveRun.details().samples();
+        RunResponse finishedRun = null;
         try {
-            saveRetryTemplate.execute(
+            finishedRun = saveRetryTemplate.execute(
                     () -> runResultService.saveResult(runId, outcome, totals, samples, failureReason));
         } catch (RetryException exception) {
             log.error("Result of run {} could not be saved", runId, exception);
         } finally {
             liveRuns.remove(runId);
             availableSlots.release();
+            notifySubscribers(liveRun, finishedRun);
+        }
+    }
+
+    private static void notifySubscribers(LiveRun liveRun, RunResponse finishedRun) {
+        if (finishedRun == null) {
+            liveRun.closeWithoutResult();
+        } else {
+            liveRun.close(finishedRun);
         }
     }
 }
