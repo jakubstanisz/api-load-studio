@@ -17,6 +17,9 @@
   --color-p95: #e76624;
   --color-p99: #00a888;
 
+  --color-baseline: #a3b1c0;
+  --color-candidate: #e0609a;
+
   --color-good: #3fc65a;
   --color-warning: #fbb315;
   --color-critical: #ff7b7c;

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { Run, RunComparison } from '../types/run'
 import { COMPARED_METRICS, formatDelta, formatDeltaPercent, judge, type Verdict } from '../utils/comparison'
 import { describeLoad, formatDateTime } from '../utils/format'
+import { ComparisonTimeline } from './ComparisonTimeline'
 import { LatencyRuler } from './LatencyRuler'
 import { RunStatusBadge } from './RunStatusBadge'
 
@@ -54,6 +55,7 @@ export function ComparisonResult({ baseline, candidate, metrics }: RunComparison
           </tbody>
         </table>
       </div>
+      <ComparisonTimeline baselineId={baseline.id} candidateId={candidate.id} />
       <LatencySpread baseline={baseline} candidate={candidate} />
     </div>
   )

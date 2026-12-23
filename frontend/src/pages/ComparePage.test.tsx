@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
-import { createRun, page, totals } from '../test/fixtures'
+import { createRun, createSample, page, totals } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
 import { ComparePage } from './ComparePage'
@@ -16,7 +16,7 @@ const metric = (baseline: number, candidate: number) => ({
   deltaPercent: baseline === 0 ? null : ((candidate - baseline) / baseline) * 100,
 })
 
-function mockApi() {
+function mockApi(candidateSamples = [1, 2].map(createSample)) {
   server.use(
     http.get('*/api/runs', () => HttpResponse.json(page([second, first]))),
     http.get('*/api/runs/compare', ({ request }) => {
@@ -34,6 +34,12 @@ function mockApi() {
         },
       })
     }),
+    http.get('*/api/runs/:id', ({ params }) =>
+      HttpResponse.json({
+        run: params.id === 'first' ? first : second,
+        samples: params.id === 'first' ? [1, 2, 3].map(createSample) : candidateSamples,
+      }),
+    ),
   )
 }
 
@@ -71,4 +77,21 @@ it('asks for two runs and prevents choosing the same one twice', async () => {
   expect(await screen.findByText(/Choose two runs/)).toBeInTheDocument()
   const candidates = within(screen.getByLabelText('Compared run'))
   expect(await candidates.findByRole('option', { name: /First/ })).toBeDisabled()
+})
+
+it('draws both runs on shared charts', async () => {
+  mockApi()
+  renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
+
+  const chart = within((await screen.findByText('p95 latency in each second')).closest('figure')!)
+  expect(chart.getByText('Baseline')).toBeInTheDocument()
+  expect(chart.getByText('Compared run')).toBeInTheDocument()
+})
+
+it('explains missing charts and keeps the comparison', async () => {
+  mockApi([])
+  renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
+
+  expect(await screen.findByText(/no values for each second/)).toBeInTheDocument()
+  expect((await row('p95 latency')).getByText('Worse')).toBeInTheDocument()
 })
