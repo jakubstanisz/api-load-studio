@@ -1,17 +1,46 @@
+<div align="center">
+
+<img src="frontend/public/favicon.svg" alt="" width="64">
+
 # API Load & Latency Studio
 
-[![CI](https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml)
+**Put an HTTP API under load and watch its latency percentiles live.**
 
-Configure an HTTP load test, run it on Java virtual threads, and watch throughput and latency percentiles live. Finished runs stay in the history, where you can compare and export them.
+<p>
+  <a href="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-2a78d6">
+  <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4-2a78d6">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-2a78d6">
+  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-2a78d6">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-2a78d6"></a>
+</p>
 
-![Demo test from start to finish, with throughput, latency percentiles and status codes updating live](docs/images/demo.gif)
+[Quick start](#quick-start) | [Screenshots](#screenshots) | [Architecture](#architecture) | [Configuration](#configuration) | [Development](#development)
 
-*The 30-second demo test, played about four times faster.*
+<img src="docs/images/demo.gif" alt="Demo test from start to finish, with throughput, latency percentiles and status codes updating live">
 
-- Load tests limited by time or by number of requests, with up to 1,000 virtual users
-- Live requests per second, p50, p95, p99 and status codes over Server-Sent Events
-- Run history with search, comparison of two runs, and JSON and CSV export
-- A built-in demo endpoint, so you can try everything without another service
+<sub>The 30-second demo test, played about four times faster.</sub>
+
+</div>
+
+## Features
+
+| Feature | What you get |
+|---|---|
+| **Load tests** | Up to 1,000 virtual users, limited by time or by number of requests |
+| **Live metrics** | Requests per second, p50, p95, p99 and status codes, updated every second |
+| **History** | Finished runs with search and filters, on desktop and phone |
+| **Comparison** | Two runs on shared charts, with a verdict for each metric |
+| **Export** | CSV with one row per second, or JSON with the complete result |
+| **Built-in demo** | An endpoint with adjustable latency and errors, so you need no other service |
+
+## Under the hood
+
+- **One virtual thread per user.** Java 25 virtual threads keep the load engine simple: each user is plain blocking code.
+- **Accurate percentiles.** HdrHistogram records every response, and percentiles are never averaged.
+- **Live stream that survives reconnects.** Server-Sent Events start with a full snapshot, so a dropped connection leaves no gaps in the charts.
+- **Protected targets.** Tests can call only hosts on an allowlist, and link-local addresses are always blocked.
+- **Tested against real services.** Integration tests use PostgreSQL in Testcontainers, and CI runs a load test on the complete Docker stack.
 
 ## Quick start
 
@@ -44,13 +73,16 @@ The backend sends the requests, so `localhost` in a target URL means the backend
 
 ## Screenshots
 
-Comparison of two runs, judged for each metric:
-
-![Comparison of two runs with the change of each metric, overlaid charts and both latency spreads](docs/images/comparison.png)
-
-Run history on a phone:
-
-<img src="docs/images/history-mobile.png" alt="Run history as cards on a phone" width="320">
+<table>
+  <tr>
+    <th>Comparison of two runs</th>
+    <th>History on a phone</th>
+  </tr>
+  <tr>
+    <td width="68%" valign="top"><img src="docs/images/comparison.png" alt="Comparison of two runs with the change of each metric, overlaid charts and both latency spreads"></td>
+    <td width="32%" valign="top"><img src="docs/images/history-mobile.png" alt="Run history as cards on a phone"></td>
+  </tr>
+</table>
 
 ## Architecture
 
@@ -67,7 +99,8 @@ flowchart LR
     engine -->|HTTP/1.1| target[Allowed target]
 ```
 
-### Data flow of a run
+<details>
+<summary><b>Data flow of a run</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -92,7 +125,10 @@ sequenceDiagram
 
 A client that reconnects gets a new `snapshot` with all samples so far, so it never has gaps to fill.
 
-### Repository layout
+</details>
+
+<details>
+<summary><b>Repository layout</b></summary>
 
 | Path | Contents |
 |---|---|
@@ -101,6 +137,8 @@ A client that reconnects gets a new `snapshot` with all samples so far, so it ne
 | `frontend/` | React, TypeScript, Vite, Tailwind CSS, Recharts |
 | `scripts/smoke-test.sh` | Runs a real test against a started stack |
 | `.github/workflows/ci.yml` | Builds, tests and the Docker smoke test |
+
+</details>
 
 ## Configuration
 
