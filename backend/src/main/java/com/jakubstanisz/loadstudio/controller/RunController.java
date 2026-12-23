@@ -1,6 +1,8 @@
 package com.jakubstanisz.loadstudio.controller;
 
 import com.jakubstanisz.loadstudio.domain.RunStatus;
+import com.jakubstanisz.loadstudio.dto.ExportFormat;
+import com.jakubstanisz.loadstudio.dto.ExportedFile;
 import com.jakubstanisz.loadstudio.dto.PageResponse;
 import com.jakubstanisz.loadstudio.dto.RunComparisonResponse;
 import com.jakubstanisz.loadstudio.dto.RunDetailsResponse;
@@ -8,6 +10,7 @@ import com.jakubstanisz.loadstudio.dto.RunFilter;
 import com.jakubstanisz.loadstudio.dto.RunResponse;
 import com.jakubstanisz.loadstudio.dto.RunSortField;
 import com.jakubstanisz.loadstudio.service.RunComparisonService;
+import com.jakubstanisz.loadstudio.service.RunExportService;
 import com.jakubstanisz.loadstudio.service.RunService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
@@ -18,6 +21,8 @@ import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,6 +40,7 @@ public class RunController {
 
     private final RunService runService;
     private final RunComparisonService runComparisonService;
+    private final RunExportService runExportService;
 
     @PostMapping("/api/load-tests/{loadTestId}/runs")
     public ResponseEntity<RunResponse> start(@PathVariable UUID loadTestId) {
@@ -65,6 +71,17 @@ public class RunController {
     @GetMapping("/api/runs/compare")
     public RunComparisonResponse compare(@RequestParam UUID baseline, @RequestParam UUID candidate) {
         return runComparisonService.compare(baseline, candidate);
+    }
+
+    @GetMapping("/api/runs/{id}/export")
+    public ResponseEntity<byte[]> export(
+            @PathVariable UUID id, @RequestParam(defaultValue = "JSON") ExportFormat format) {
+        ExportedFile file = runExportService.export(id, format);
+        ContentDisposition disposition = ContentDisposition.attachment().filename(file.fileName()).build();
+        return ResponseEntity.ok()
+                .contentType(file.mediaType())
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .body(file.content());
     }
 
     @DeleteMapping("/api/runs/{id}")

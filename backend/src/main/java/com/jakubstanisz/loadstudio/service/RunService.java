@@ -60,6 +60,10 @@ public class RunService {
         return RunResponse.from(requireFinishedRun(runId));
     }
 
+    public RunDetailsResponse getFinishedDetails(UUID runId) {
+        return new RunDetailsResponse(getFinished(runId), runSampleRepository.findByRunId(runId));
+    }
+
     public PageResponse<RunResponse> list(
             RunFilter filter, RunSortField sortField, Sort.Direction direction, int page, int size) {
         Sort sort = Sort.by(new Sort.Order(direction, sortField.getProperty()).nullsLast(), Sort.Order.desc("id"));
