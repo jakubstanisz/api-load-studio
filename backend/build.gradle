@@ -45,4 +45,5 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     maxParallelForks = 2
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
 }
