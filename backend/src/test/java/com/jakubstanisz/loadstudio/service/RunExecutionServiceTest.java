@@ -106,6 +106,19 @@ class RunExecutionServiceTest {
         verify(handle).cancel();
     }
 
+    @Test
+    void cancelsRunsAndRejectsNewOnesDuringShutdown() throws InterruptedException {
+        when(handle.awaitTermination(any())).thenReturn(true);
+        service.start(SPEC, RunExecutionServiceTest::newRun);
+
+        service.stopAllRuns();
+
+        verify(handle).cancel();
+        verify(handle).awaitTermination(any());
+        assertThatThrownBy(() -> service.start(SPEC, RunExecutionServiceTest::newRun))
+                .hasMessageContaining("shutting down");
+    }
+
     private RunListener listener() {
         ArgumentCaptor<RunListener> captor = ArgumentCaptor.forClass(RunListener.class);
         verify(engine).start(any(), captor.capture());

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jakubstanisz.loadstudio.IntegrationTest;
 import com.jakubstanisz.loadstudio.RunApiClient;
+import com.jakubstanisz.loadstudio.service.RunShutdownHandler;
 import com.jayway.jsonpath.JsonPath;
 import java.io.InputStream;
 import java.net.http.HttpResponse;
@@ -17,6 +18,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 @IntegrationTest
@@ -24,6 +26,9 @@ class RunStreamIntegrationTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private RunShutdownHandler shutdownHandler;
 
     private RunApiClient api;
 
@@ -60,6 +65,19 @@ class RunStreamIntegrationTest {
         String completed = secondConnection.getLast().data();
         assertThat(JsonPath.<String>read(completed, "$.status")).isEqualTo("COMPLETED");
         assertThat(JsonPath.<Integer>read(completed, "$.totals.requestCount")).isPositive();
+    }
+
+    @Test
+    void stopsRunAndCompletesStreamOnShutdown() throws Exception {
+        String runId = api.startRun(api.createLoadTest("delayMs=10", "\"durationSeconds\": 60"));
+        try (InputStream stream = connect(runId).body()) {
+            shutdownHandler.stop();
+
+            assertThat(new String(stream.readAllBytes(), StandardCharsets.UTF_8))
+                    .contains("event:completed", "\"status\":\"CANCELLED\"");
+        } finally {
+            shutdownHandler.start();
+        }
     }
 
     @Test

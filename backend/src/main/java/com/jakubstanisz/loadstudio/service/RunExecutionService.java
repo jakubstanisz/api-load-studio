@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class RunExecutionService {
 
+    private static final Duration SHUTDOWN_PATIENCE = Duration.ofSeconds(10);
     private static final RetryPolicy SAVE_RETRY_POLICY = RetryPolicy.builder()
             .maxRetries(5)
             .delay(Duration.ofSeconds(1))
@@ -37,6 +38,7 @@ public class RunExecutionService {
     private final Semaphore availableSlots;
     private final Map<UUID, LiveRun> liveRuns = new ConcurrentHashMap<>();
     private final RetryTemplate saveRetryTemplate = new RetryTemplate(SAVE_RETRY_POLICY);
+    private volatile boolean acceptingRuns = true;
 
     public RunExecutionService(
             LoadTestEngine engine, RunResultService runResultService, LoadStudioProperties properties) {
@@ -47,6 +49,9 @@ public class RunExecutionService {
     }
 
     public RunResponse start(RunSpec spec, Supplier<RunResponse> runFactory) {
+        if (!acceptingRuns) {
+            throw new ConflictException("The application is shutting down");
+        }
         if (!availableSlots.tryAcquire()) {
             throw new ConflictException("The limit of %d active run(s) has been reached".formatted(maxActiveRuns));
         }
@@ -70,6 +75,17 @@ public class RunExecutionService {
         }
         liveRun.cancel();
         return true;
+    }
+
+    public void acceptRuns() {
+        acceptingRuns = true;
+    }
+
+    public void stopAllRuns() {
+        acceptingRuns = false;
+        List<LiveRun> activeRuns = List.copyOf(liveRuns.values());
+        activeRuns.forEach(LiveRun::cancel);
+        activeRuns.forEach(RunExecutionService::awaitTermination);
     }
 
     public Optional<RunDetailsResponse> findLiveDetails(UUID runId) {
@@ -99,6 +115,16 @@ public class RunExecutionService {
             liveRuns.remove(runId);
             availableSlots.release();
             notifySubscribers(liveRun, finishedRun);
+        }
+    }
+
+    private static void awaitTermination(LiveRun liveRun) {
+        try {
+            if (!liveRun.awaitTermination(SHUTDOWN_PATIENCE)) {
+                log.warn("Run {} did not stop within {}", liveRun.id(), SHUTDOWN_PATIENCE);
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
         }
     }
 
