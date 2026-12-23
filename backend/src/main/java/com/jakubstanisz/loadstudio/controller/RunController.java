@@ -2,10 +2,12 @@ package com.jakubstanisz.loadstudio.controller;
 
 import com.jakubstanisz.loadstudio.domain.RunStatus;
 import com.jakubstanisz.loadstudio.dto.PageResponse;
+import com.jakubstanisz.loadstudio.dto.RunComparisonResponse;
 import com.jakubstanisz.loadstudio.dto.RunDetailsResponse;
 import com.jakubstanisz.loadstudio.dto.RunFilter;
 import com.jakubstanisz.loadstudio.dto.RunResponse;
 import com.jakubstanisz.loadstudio.dto.RunSortField;
+import com.jakubstanisz.loadstudio.service.RunComparisonService;
 import com.jakubstanisz.loadstudio.service.RunService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RunController {
 
     private final RunService runService;
+    private final RunComparisonService runComparisonService;
 
     @PostMapping("/api/load-tests/{loadTestId}/runs")
     public ResponseEntity<RunResponse> start(@PathVariable UUID loadTestId) {
@@ -57,6 +60,11 @@ public class RunController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return runService.list(new RunFilter(status, loadTestId, search, from, to), sort, direction, page, size);
+    }
+
+    @GetMapping("/api/runs/compare")
+    public RunComparisonResponse compare(@RequestParam UUID baseline, @RequestParam UUID candidate) {
+        return runComparisonService.compare(baseline, candidate);
     }
 
     @DeleteMapping("/api/runs/{id}")

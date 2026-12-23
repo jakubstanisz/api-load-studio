@@ -56,6 +56,10 @@ public class RunService {
         return runExecutionService.findLiveDetails(runId).orElseGet(() -> loadDetails(runId));
     }
 
+    public RunResponse getFinished(UUID runId) {
+        return RunResponse.from(requireFinishedRun(runId));
+    }
+
     public PageResponse<RunResponse> list(
             RunFilter filter, RunSortField sortField, Sort.Direction direction, int page, int size) {
         Sort sort = Sort.by(new Sort.Order(direction, sortField.getProperty()).nullsLast(), Sort.Order.desc("id"));
@@ -65,15 +69,19 @@ public class RunService {
     }
 
     public void delete(UUID runId) {
-        TestRun run = requireRun(runId);
-        if (!run.getStatus().isFinished()) {
-            throw new ConflictException("Run %s is still active".formatted(runId));
-        }
-        testRunRepository.delete(run);
+        testRunRepository.delete(requireFinishedRun(runId));
     }
 
     private RunDetailsResponse loadDetails(UUID runId) {
         return new RunDetailsResponse(RunResponse.from(requireRun(runId)), runSampleRepository.findByRunId(runId));
+    }
+
+    private TestRun requireFinishedRun(UUID runId) {
+        TestRun run = requireRun(runId);
+        if (!run.getStatus().isFinished()) {
+            throw new ConflictException("Run %s is still active".formatted(runId));
+        }
+        return run;
     }
 
     private TestRun requireRun(UUID runId) {
