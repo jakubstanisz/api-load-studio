@@ -1,5 +1,5 @@
 import type { FieldViolation, Settings } from '../types/common'
-import type { HttpMethod, LoadProfile, LoadTestRequest } from '../types/loadTest'
+import type { HttpMethod, LoadProfile, LoadTest, LoadTestRequest } from '../types/loadTest'
 
 export type LimitMode = 'duration' | 'requests'
 
@@ -82,6 +82,12 @@ export function toRequest(values: LoadTestFormValues): LoadTestRequest {
     durationSeconds: usesDuration ? Number(values.durationSeconds) : null,
     totalRequests: usesDuration ? null : Number(values.totalRequests),
   }
+}
+
+export function isSameTest(loadTest: LoadTest, request: LoadTestRequest): boolean {
+  return Object.entries(request).every(
+    ([field, value]) => JSON.stringify(loadTest[field as keyof LoadTestRequest]) === JSON.stringify(value),
+  )
 }
 
 export function validateForm(values: LoadTestFormValues, limits?: Settings['limits']): FormErrors {
