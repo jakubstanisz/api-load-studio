@@ -11,9 +11,9 @@ interface LatencyRulerProps {
 }
 
 const MARKERS = [
-  { key: 'p50Us', name: 'p50', color: 'bg-p50' },
-  { key: 'p95Us', name: 'p95', color: 'bg-p95' },
-  { key: 'p99Us', name: 'p99', color: 'bg-p99' },
+  { key: 'p50Us', name: 'p50', style: 'top-0.5 h-7.5 bg-p50' },
+  { key: 'p95Us', name: 'p95', style: 'top-0.5 h-3.5 bg-p95' },
+  { key: 'p99Us', name: 'p99', style: 'top-4.5 h-3.5 bg-p99' },
 ] as const
 
 const MAX_LABELS = 5
@@ -52,13 +52,13 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
         className="absolute top-3.5 h-1.5 rounded-full bg-muted/40 transition-all duration-500 motion-reduce:transition-none"
         style={{ left: `${start}%`, width: `${scale.position(maxUs) - start}%` }}
       />
-      {MARKERS.map(({ key, name, color }) => {
+      {MARKERS.map(({ key, name, style }) => {
         const value = latencies[key]
         return value === null ? null : (
           <div
             key={key}
             title={`${name}: ${formatLatency(value)}`}
-            className={`absolute top-1 h-6.5 w-1.5 -translate-x-1/2 rounded-full ring-2 ring-panel transition-all duration-500 motion-reduce:transition-none ${color}`}
+            className={`absolute w-1.5 -translate-x-1/2 rounded-full ring-2 ring-panel transition-all duration-500 motion-reduce:transition-none ${style}`}
             style={{ left: `${scale.position(value)}%` }}
           />
         )
