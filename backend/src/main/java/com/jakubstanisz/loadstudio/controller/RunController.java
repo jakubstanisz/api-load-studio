@@ -1,17 +1,28 @@
 package com.jakubstanisz.loadstudio.controller;
 
+import com.jakubstanisz.loadstudio.domain.RunStatus;
+import com.jakubstanisz.loadstudio.dto.PageResponse;
 import com.jakubstanisz.loadstudio.dto.RunDetailsResponse;
+import com.jakubstanisz.loadstudio.dto.RunFilter;
 import com.jakubstanisz.loadstudio.dto.RunResponse;
+import com.jakubstanisz.loadstudio.dto.RunSortField;
 import com.jakubstanisz.loadstudio.service.RunService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.net.URI;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,6 +43,26 @@ public class RunController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void cancel(@PathVariable UUID id) {
         runService.cancel(id);
+    }
+
+    @GetMapping("/api/runs")
+    public PageResponse<RunResponse> list(
+            @RequestParam(required = false) RunStatus status,
+            @RequestParam(required = false) UUID loadTestId,
+            @RequestParam(required = false) @Size(max = 200) String search,
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to,
+            @RequestParam(defaultValue = "STARTED_AT") RunSortField sort,
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return runService.list(new RunFilter(status, loadTestId, search, from, to), sort, direction, page, size);
+    }
+
+    @DeleteMapping("/api/runs/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+        runService.delete(id);
     }
 
     @GetMapping("/api/runs/{id}")

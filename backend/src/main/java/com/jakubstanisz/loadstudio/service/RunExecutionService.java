@@ -76,6 +76,12 @@ public class RunExecutionService {
         return Optional.ofNullable(liveRuns.get(runId)).map(LiveRun::details);
     }
 
+    public RunResponse withLiveTotals(RunResponse run) {
+        return findLiveDetails(run.id())
+                .map(details -> run.withTotals(details.run().totals()))
+                .orElse(run);
+    }
+
     private void completeRun(
             UUID runId, RunOutcome outcome, MetricsTotals totals, List<MetricsSample> samples, String failureReason) {
         try {

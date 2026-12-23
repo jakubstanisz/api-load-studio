@@ -4,17 +4,24 @@ import com.jakubstanisz.loadstudio.config.LoadStudioProperties;
 import com.jakubstanisz.loadstudio.domain.LoadProfile;
 import com.jakubstanisz.loadstudio.domain.LoadTest;
 import com.jakubstanisz.loadstudio.domain.TestRun;
+import com.jakubstanisz.loadstudio.dto.PageResponse;
 import com.jakubstanisz.loadstudio.dto.RunDetailsResponse;
+import com.jakubstanisz.loadstudio.dto.RunFilter;
 import com.jakubstanisz.loadstudio.dto.RunResponse;
+import com.jakubstanisz.loadstudio.dto.RunSortField;
 import com.jakubstanisz.loadstudio.engine.RunSpec;
 import com.jakubstanisz.loadstudio.repository.LoadTestRepository;
 import com.jakubstanisz.loadstudio.repository.RunSampleRepository;
 import com.jakubstanisz.loadstudio.repository.TestRunRepository;
+import com.jakubstanisz.loadstudio.repository.TestRunSpecifications;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -47,6 +54,22 @@ public class RunService {
 
     public RunDetailsResponse getDetails(UUID runId) {
         return runExecutionService.findLiveDetails(runId).orElseGet(() -> loadDetails(runId));
+    }
+
+    public PageResponse<RunResponse> list(
+            RunFilter filter, RunSortField sortField, Sort.Direction direction, int page, int size) {
+        Sort sort = Sort.by(new Sort.Order(direction, sortField.getProperty()).nullsLast(), Sort.Order.desc("id"));
+        Page<TestRun> runs = testRunRepository.findAll(
+                TestRunSpecifications.matching(filter), PageRequest.of(page, size, sort));
+        return PageResponse.from(runs, run -> runExecutionService.withLiveTotals(RunResponse.from(run)));
+    }
+
+    public void delete(UUID runId) {
+        TestRun run = requireRun(runId);
+        if (!run.getStatus().isFinished()) {
+            throw new ConflictException("Run %s is still active".formatted(runId));
+        }
+        testRunRepository.delete(run);
     }
 
     private RunDetailsResponse loadDetails(UUID runId) {
