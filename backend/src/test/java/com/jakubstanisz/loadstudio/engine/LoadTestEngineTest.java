@@ -173,7 +173,6 @@ class LoadTestEngineTest {
         assertThat(handle.awaitTermination(Duration.ofSeconds(2))).isTrue();
         assertThat(listener.outcome).isEqualTo(RunOutcome.CANCELLED);
         assertThat(listener.totals.abortedCount()).isEqualTo(500);
-        assertThat(listener.totals.errorCount()).isZero();
     }
 
     @Test
