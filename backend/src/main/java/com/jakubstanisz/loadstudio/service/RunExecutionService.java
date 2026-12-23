@@ -1,0 +1,91 @@
+package com.jakubstanisz.loadstudio.service;
+
+import com.jakubstanisz.loadstudio.config.LoadStudioProperties;
+import com.jakubstanisz.loadstudio.dto.RunDetailsResponse;
+import com.jakubstanisz.loadstudio.dto.RunResponse;
+import com.jakubstanisz.loadstudio.engine.LoadTestEngine;
+import com.jakubstanisz.loadstudio.engine.MetricsSample;
+import com.jakubstanisz.loadstudio.engine.MetricsTotals;
+import com.jakubstanisz.loadstudio.engine.RunOutcome;
+import com.jakubstanisz.loadstudio.engine.RunSpec;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
+import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.retry.RetryException;
+import org.springframework.core.retry.RetryPolicy;
+import org.springframework.core.retry.RetryTemplate;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+public class RunExecutionService {
+
+    private static final RetryPolicy SAVE_RETRY_POLICY = RetryPolicy.builder()
+            .maxRetries(5)
+            .delay(Duration.ofSeconds(1))
+            .build();
+
+    private final LoadTestEngine engine;
+    private final RunResultService runResultService;
+    private final int maxActiveRuns;
+    private final Semaphore availableSlots;
+    private final Map<UUID, LiveRun> liveRuns = new ConcurrentHashMap<>();
+    private final RetryTemplate saveRetryTemplate = new RetryTemplate(SAVE_RETRY_POLICY);
+
+    public RunExecutionService(
+            LoadTestEngine engine, RunResultService runResultService, LoadStudioProperties properties) {
+        this.engine = engine;
+        this.runResultService = runResultService;
+        this.maxActiveRuns = properties.maxActiveRuns();
+        this.availableSlots = new Semaphore(maxActiveRuns);
+    }
+
+    public RunResponse start(RunSpec spec, Supplier<RunResponse> runFactory) {
+        if (!availableSlots.tryAcquire()) {
+            throw new ConflictException("The limit of %d active run(s) has been reached".formatted(maxActiveRuns));
+        }
+        RunResponse run;
+        try {
+            run = runFactory.get();
+        } catch (RuntimeException exception) {
+            availableSlots.release();
+            throw exception;
+        }
+        LiveRun liveRun = new LiveRun(run, this::completeRun);
+        liveRuns.put(run.id(), liveRun);
+        liveRun.start(engine, spec);
+        return run;
+    }
+
+    public boolean cancel(UUID runId) {
+        LiveRun liveRun = liveRuns.get(runId);
+        if (liveRun == null) {
+            return false;
+        }
+        liveRun.cancel();
+        return true;
+    }
+
+    public Optional<RunDetailsResponse> findLiveDetails(UUID runId) {
+        return Optional.ofNullable(liveRuns.get(runId)).map(LiveRun::details);
+    }
+
+    private void completeRun(
+            UUID runId, RunOutcome outcome, MetricsTotals totals, List<MetricsSample> samples, String failureReason) {
+        try {
+            saveRetryTemplate.execute(
+                    () -> runResultService.saveResult(runId, outcome, totals, samples, failureReason));
+        } catch (RetryException exception) {
+            log.error("Result of run {} could not be saved", runId, exception);
+        } finally {
+            liveRuns.remove(runId);
+            availableSlots.release();
+        }
+    }
+}
