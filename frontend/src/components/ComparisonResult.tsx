@@ -20,7 +20,7 @@ export function ComparisonResult({ baseline, candidate, metrics }: RunComparison
           These runs used a different target or load, so part of the change may come from the setup.
         </p>
       )}
-      <div className="panel overflow-x-auto">
+      <div className="panel relative overflow-x-auto">
         <table className="w-full min-w-[44rem] text-left">
           <thead className="border-b border-line align-top text-sm">
             <tr>

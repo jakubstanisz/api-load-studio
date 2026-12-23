@@ -17,7 +17,7 @@ const MAX_SELECTED = 2
 
 export function RunTable({ runs, selectedIds, isDeleting, onToggle, onDelete }: RunTableProps) {
   return (
-    <div className="panel overflow-x-auto">
+    <div className="panel relative overflow-x-auto">
       <table className="w-full min-w-[64rem] text-left text-sm">
         <thead className="border-b border-line text-muted">
           <tr>
