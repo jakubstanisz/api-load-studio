@@ -16,6 +16,8 @@ const MARKERS = [
   { key: 'p99Us', name: 'p99', color: 'bg-p99' },
 ] as const
 
+const MAX_LABELS = 5
+
 export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: LatencyRulerProps) {
   const { minUs, maxUs } = latencies
   if (minUs === null || maxUs === null) {
@@ -31,7 +33,7 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
       aria-label={`${label}: from ${formatLatency(minUs)} to ${formatLatency(maxUs)}, ${description}`}
       className="relative h-14"
     >
-      {scale.ticks.map((tick) => (
+      {scale.ticks.map((tick, index) => (
         <div
           key={tick}
           className="absolute inset-y-0 border-l border-line"
@@ -39,8 +41,8 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
         >
           <span
             className={`numeric absolute bottom-0 text-xs whitespace-nowrap text-muted ${
-              tick === scale.ticks.at(-1) ? 'right-1.5' : 'left-1.5'
-            }`}
+              index === scale.ticks.length - 1 ? 'right-1.5' : 'left-1.5'
+            } ${hasRoomForLabel(index, scale.ticks.length) ? '' : 'hidden'}`}
           >
             {formatTick(tick)}
           </span>
@@ -63,6 +65,10 @@ export function LatencyRuler({ latencies, domain, label = 'Latency spread' }: La
       })}
     </div>
   )
+}
+
+function hasRoomForLabel(index: number, tickCount: number): boolean {
+  return tickCount <= MAX_LABELS || index % Math.ceil(tickCount / MAX_LABELS) === 0
 }
 
 function formatTick(micros: number): string {
