@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Pagination } from '../components/Pagination'
+import { RunCards } from '../components/RunCards'
 import { RunTable } from '../components/RunTable'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useDeleteRun, useRuns } from '../hooks/useRuns'
 import { RUN_STATUSES, type Run, type RunStatus } from '../types/run'
 
 const PAGE_SIZE = 20
 const SEARCH_DELAY_MS = 300
+const TABLE_FITS = '(min-width: 64rem)'
 
 const STATUS_LABELS: Record<RunStatus, string> = {
   RUNNING: 'Running',
@@ -27,6 +30,7 @@ export function HistoryPage() {
   const [selectedRuns, setSelectedRuns] = useState<Run[]>([])
   const runs = useRuns({ status, search, page }, PAGE_SIZE)
   const deleteRun = useDeleteRun()
+  const RunList = useMediaQuery(TABLE_FITS) ? RunTable : RunCards
 
   const updateParams = (changes: Record<string, string | undefined>) =>
     setSearchParams(
@@ -68,7 +72,7 @@ export function HistoryPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">History</h1>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="w-72 max-w-full text-sm font-medium">
+        <label className="w-full text-sm font-medium sm:w-72">
           Search
           <input
             type="search"
@@ -79,7 +83,7 @@ export function HistoryPage() {
             onChange={(event) => changeSearch(event.target.value)}
           />
         </label>
-        <label className="w-44 text-sm font-medium">
+        <label className="w-full text-sm font-medium sm:w-44">
           Status
           <select
             className="field mt-1 font-normal"
@@ -96,7 +100,7 @@ export function HistoryPage() {
         </label>
         <button
           type="button"
-          className="btn btn-primary ml-auto"
+          className="btn btn-primary max-sm:w-full sm:ml-auto"
           disabled={selectedRuns.length !== 2}
           onClick={compareSelected}
         >
@@ -115,7 +119,7 @@ export function HistoryPage() {
       )}
       {runs.data && runs.data.items.length > 0 && (
         <>
-          <RunTable
+          <RunList
             runs={runs.data.items}
             selectedIds={selectedRuns.map((run) => run.id)}
             isDeleting={deleteRun.isPending}

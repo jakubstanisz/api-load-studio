@@ -1,21 +1,9 @@
 import { Link } from 'react-router'
-import type { Run } from '../types/run'
-import { describeLoad, formatDateTime, formatLatency, formatPercent, formatRate } from '../utils/format'
-import { ConfirmButton } from './ConfirmButton'
-import { ExportLinks } from './ExportLinks'
+import { describeLoad, errorRate, formatDateTime, formatLatency, formatPercent, formatRate } from '../utils/format'
+import { RunActions, RunSelector, type RunListProps } from './RunListControls'
 import { RunStatusBadge } from './RunStatusBadge'
 
-interface RunTableProps {
-  runs: Run[]
-  selectedIds: string[]
-  isDeleting: boolean
-  onToggle: (runId: string) => void
-  onDelete: (runId: string) => void
-}
-
-const MAX_SELECTED = 2
-
-export function RunTable({ runs, selectedIds, isDeleting, onToggle, onDelete }: RunTableProps) {
+export function RunTable({ runs, selectedIds, isDeleting, onToggle, onDelete }: RunListProps) {
   return (
     <div className="panel relative overflow-x-auto">
       <table className="w-full min-w-[64rem] text-left text-sm">
@@ -40,19 +28,10 @@ export function RunTable({ runs, selectedIds, isDeleting, onToggle, onDelete }: 
         <tbody className="divide-y divide-line">
           {runs.map((run) => {
             const { totals } = run
-            const isFinished = run.status !== 'RUNNING'
-            const isSelected = selectedIds.includes(run.id)
             return (
               <tr key={run.id}>
                 <td className="py-3 pl-5">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-accent"
-                    aria-label={`Select ${run.name} from ${formatDateTime(run.startedAt)} to compare`}
-                    checked={isSelected}
-                    disabled={!isFinished || (!isSelected && selectedIds.length >= MAX_SELECTED)}
-                    onChange={() => onToggle(run.id)}
-                  />
+                  <RunSelector run={run} selectedIds={selectedIds} onToggle={onToggle} />
                 </td>
                 <td className="max-w-72 px-3 py-3">
                   <Link to={`/runs/${run.id}`} className="block truncate font-medium hover:underline">
@@ -71,22 +50,11 @@ export function RunTable({ runs, selectedIds, isDeleting, onToggle, onDelete }: 
                 <td className="numeric px-3 py-3 text-right whitespace-nowrap">{formatLatency(totals.p50Us)}</td>
                 <td className="numeric px-3 py-3 text-right whitespace-nowrap">{formatLatency(totals.p95Us)}</td>
                 <td className="numeric px-3 py-3 text-right whitespace-nowrap">{formatLatency(totals.p99Us)}</td>
-                <td className="numeric px-3 py-3 text-right">
-                  {formatPercent(totals.requestCount === 0 ? null : totals.errorCount / totals.requestCount)}
-                </td>
+                <td className="numeric px-3 py-3 text-right">{formatPercent(errorRate(totals))}</td>
                 <td className="py-3 pr-5 pl-3">
-                  {isFinished && (
-                    <div className="flex justify-end gap-2">
-                      <ExportLinks run={run} />
-                      <ConfirmButton
-                        label="Delete"
-                        confirmLabel="Confirm"
-                        ariaLabel={`Delete run ${run.name}`}
-                        disabled={isDeleting}
-                        onConfirm={() => onDelete(run.id)}
-                      />
-                    </div>
-                  )}
+                  <div className="flex justify-end">
+                    <RunActions run={run} isDeleting={isDeleting} onDelete={onDelete} />
+                  </div>
                 </td>
               </tr>
             )

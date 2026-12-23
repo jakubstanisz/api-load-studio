@@ -1,5 +1,5 @@
 import type { MetricsTotals } from '../types/run'
-import { formatCount, formatLatency, formatPercent, formatRate } from '../utils/format'
+import { errorRate, formatCount, formatLatency, formatPercent, formatRate } from '../utils/format'
 import { LatencyRuler } from './LatencyRuler'
 
 interface KpiCardsProps {
@@ -7,8 +7,6 @@ interface KpiCardsProps {
 }
 
 export function KpiCards({ totals }: KpiCardsProps) {
-  const errorRate = totals.requestCount === 0 ? null : totals.errorCount / totals.requestCount
-
   return (
     <div className="grid gap-4 xl:grid-cols-[2fr_3fr]">
       <dl className="panel grid grid-cols-2 gap-x-4 gap-y-5 p-5 sm:grid-cols-3 xl:grid-cols-2">
@@ -16,7 +14,7 @@ export function KpiCards({ totals }: KpiCardsProps) {
         <Kpi label="Requests" value={formatCount(totals.requestCount)} large />
         <Kpi
           label="Failed"
-          value={formatPercent(errorRate)}
+          value={formatPercent(errorRate(totals))}
           note={`${formatCount(totals.errorCount)} of ${formatCount(totals.requestCount)}`}
         />
         <Kpi label="Aborted at stop" value={formatCount(totals.abortedCount)} />

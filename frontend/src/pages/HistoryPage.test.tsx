@@ -6,6 +6,7 @@ import { expect, it, vi } from 'vitest'
 import { createRun, page } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
+import { setViewport } from '../test/viewport'
 import type { Run } from '../types/run'
 import { HistoryPage } from './HistoryPage'
 
@@ -95,4 +96,24 @@ it('moves between pages', async () => {
 
   await waitFor(() => expect(requested).toHaveBeenLastCalledWith('?page=1&size=20'))
   expect(await screen.findByText(/Page 2 of 3/)).toBeInTheDocument()
+})
+
+it('shows runs as cards with the same actions on a narrow screen', async () => {
+  setViewport('mobile')
+  mockRuns([newer, older])
+  renderPage()
+
+  const card = within((await screen.findByRole('link', { name: 'Newer' })).closest('li')!)
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(card.getByText('Completed')).toBeInTheDocument()
+  expect(card.getByText('45.0 ms')).toBeInTheDocument()
+  expect(card.getByText('5%')).toBeInTheDocument()
+  expect(card.getByRole('link', { name: 'Export Newer as JSON' })).toBeInTheDocument()
+  expect(card.getByRole('button', { name: 'Delete run Newer' })).toBeInTheDocument()
+
+  await userEvent.click(card.getByRole('checkbox'))
+  await userEvent.click(screen.getByRole('checkbox', { name: /Select Older/ }))
+  await userEvent.click(screen.getByRole('button', { name: /Compare selected/ }))
+
+  expect(screen.getByText('/compare?baseline=older&candidate=newer')).toBeInTheDocument()
 })

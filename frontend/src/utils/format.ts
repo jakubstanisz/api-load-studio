@@ -1,4 +1,5 @@
 import type { LoadProfile } from '../types/loadTest'
+import type { MetricsTotals } from '../types/run'
 
 export const MISSING_VALUE = '–'
 
@@ -34,6 +35,10 @@ export function formatPercent(fraction: number | null): string {
   }
   const percent = fraction * 100
   return `${percent > 0 && percent < 0.01 ? '<0.01' : Number(percent.toFixed(2))}%`
+}
+
+export function errorRate({ errorCount, requestCount }: MetricsTotals): number | null {
+  return requestCount === 0 ? null : errorCount / requestCount
 }
 
 export function formatSeconds(millis: number): string {

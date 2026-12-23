@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { server } from './server'
+import { setViewport } from './viewport'
 
 class ResizeObserverStub implements ResizeObserver {
   observe() {}
@@ -10,6 +11,7 @@ class ResizeObserverStub implements ResizeObserver {
 }
 
 beforeAll(() => vi.stubGlobal('ResizeObserver', ResizeObserverStub))
+beforeEach(() => setViewport('desktop'))
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 
