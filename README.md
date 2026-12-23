@@ -1,8 +1,12 @@
 # API Load & Latency Studio
 
+[![CI](https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml)
+
 Configure an HTTP load test, run it on Java virtual threads, and watch throughput and latency percentiles live. Finished runs stay in the history, where you can compare and export them.
 
-![Live dashboard during a test with throughput, latency percentiles and status codes](docs/images/dashboard.png)
+![Demo test from start to finish, with throughput, latency percentiles and status codes updating live](docs/images/demo.gif)
+
+*The 30-second demo test, played about four times faster.*
 
 - Load tests limited by time or by number of requests, with up to 1,000 virtual users
 - Live requests per second, p50, p95, p99 and status codes over Server-Sent Events
