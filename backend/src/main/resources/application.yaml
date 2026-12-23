@@ -4,3 +4,14 @@ spring:
   threads:
     virtual:
       enabled: true
+
+load-studio:
+  allowed-target-hosts: ${ALLOWED_TARGET_HOSTS:localhost,127.0.0.1,backend}
+  max-active-runs: ${MAX_ACTIVE_RUNS:1}
+  limits:
+    max-concurrency: ${MAX_CONCURRENCY:1000}
+    max-duration-seconds: ${MAX_DURATION_SECONDS:600}
+    max-total-requests: ${MAX_TOTAL_REQUESTS:1000000}
+    min-request-timeout-ms: 100
+    max-request-timeout-ms: 60000
+    max-body-bytes: 262144
