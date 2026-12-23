@@ -5,6 +5,7 @@ import { expect, it } from 'vitest'
 import { createRun, createSample, page, totals } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
+import { setViewport } from '../test/viewport'
 import { ComparePage } from './ComparePage'
 
 const first = createRun({ id: 'first', name: 'First' })
@@ -94,4 +95,20 @@ it('explains missing charts and keeps the comparison', async () => {
 
   expect(await screen.findByText(/no values for each second/)).toBeInTheDocument()
   expect((await row('p95 latency')).getByText('Worse')).toBeInTheDocument()
+})
+
+it('shows each metric with its change as a card on narrow screens', async () => {
+  setViewport('mobile')
+  mockApi()
+  renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
+
+  const cards = within(await screen.findByRole('list', { name: 'Compared metrics' })).getAllByRole('listitem')
+  expect(cards).toHaveLength(5)
+  const throughput = within(cards[0]!)
+  expect(throughput.getByRole('heading', { name: 'Requests per second' })).toBeInTheDocument()
+  expect(throughput.getByText('+50.0%')).toBeInTheDocument()
+  expect(throughput.getByText('Better')).toBeInTheDocument()
+  expect(throughput.getByText('150')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Second' })).toHaveAttribute('href', '/runs/second')
 })

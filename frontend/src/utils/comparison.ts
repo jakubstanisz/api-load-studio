@@ -3,7 +3,7 @@ import { formatLatency, formatPercent, formatRate, MISSING_VALUE } from './forma
 
 export type Verdict = 'better' | 'worse' | 'same' | 'unknown'
 
-interface MetricDefinition {
+export interface MetricDefinition {
   key: ComparedMetric
   label: string
   isHigherBetter: boolean
