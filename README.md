@@ -42,7 +42,7 @@ The backend sends the requests, so `localhost` in a target URL means the backend
 
 Comparison of two runs, judged for each metric:
 
-![Comparison of two runs with the change of each metric and both latency spreads](docs/images/comparison.png)
+![Comparison of two runs with the change of each metric, overlaid charts and both latency spreads](docs/images/comparison.png)
 
 Run history on a phone:
 
@@ -145,6 +145,7 @@ With the Docker stack running, `./scripts/smoke-test.sh` checks it from end to e
 - **Latency covers the full response**, including its body.
 - **Success means status 2xx or 3xx.** Redirects are not followed. Status 4xx, 5xx, timeouts and connection errors count as failed.
 - **Requests interrupted at the end of a run** are counted as aborted, not failed.
+- **Charts show full seconds only.** The last, shorter interval of a run is left out of the charts. Totals, the values table and exports include it.
 
 ## Limitations
 
