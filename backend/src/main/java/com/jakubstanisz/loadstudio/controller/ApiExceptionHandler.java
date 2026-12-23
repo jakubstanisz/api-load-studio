@@ -4,6 +4,7 @@ import com.jakubstanisz.loadstudio.dto.FieldViolation;
 import com.jakubstanisz.loadstudio.service.ConflictException;
 import com.jakubstanisz.loadstudio.service.InvalidFieldException;
 import com.jakubstanisz.loadstudio.service.ResourceNotFoundException;
+import com.jakubstanisz.loadstudio.service.SimulatedFailureException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -38,6 +39,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidFieldException.class)
     ProblemDetail handleInvalidField(InvalidFieldException exception) {
         return validationProblem(List.of(new FieldViolation(exception.getField(), exception.getMessage())));
+    }
+
+    @ExceptionHandler(SimulatedFailureException.class)
+    ProblemDetail handleSimulatedFailure(SimulatedFailureException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
