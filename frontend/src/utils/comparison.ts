@@ -1,5 +1,5 @@
-import type { ComparedMetric, MetricComparison } from '../types/run'
-import { formatLatency, formatPercent, formatRate, MISSING_VALUE } from './format'
+import type { ComparedMetric, MetricComparison, Run, RunComparison } from '../types/run'
+import { describeLoad, formatLatency, formatPercent, formatRate, MISSING_VALUE } from './format'
 
 export type Verdict = 'better' | 'worse' | 'same' | 'unknown'
 
@@ -35,14 +35,62 @@ export function judge({ delta, deltaPercent }: MetricComparison, isHigherBetter:
   return delta > 0 === isHigherBetter ? 'better' : 'worse'
 }
 
-export function formatDelta(delta: number | null, format: (value: number | null) => string): string {
+export function describeChange(metric: MetricComparison, { isHigherBetter, format }: MetricDefinition): string {
+  const { delta, deltaPercent } = metric
+  const verdict = judge(metric, isHigherBetter)
   if (delta === null) {
-    return MISSING_VALUE
+    return 'Not comparable'
   }
-  const sign = delta > 0 ? '+' : delta < 0 ? '−' : ''
-  return `${sign}${format(Math.abs(delta))}`
+  if (verdict === 'same') {
+    return 'About the same'
+  }
+  const size = deltaPercent === null ? format(Math.abs(delta)) : `${Math.abs(deltaPercent).toFixed(1)}%`
+  return `${size} ${delta > 0 ? 'higher' : 'lower'}`
 }
 
-export function formatDeltaPercent(deltaPercent: number | null): string {
-  return formatDelta(deltaPercent, (value) => `${(value ?? 0).toFixed(1)}%`)
+export function summarizeComparison(metrics: RunComparison['metrics']): string[] {
+  return [
+    summarizeThroughput(metrics.rps),
+    summarizeMetric('Its p95 latency', metrics.p95Us, formatLatency),
+    summarizeMetric('The share of failed requests', metrics.errorRate, formatPercent),
+  ].filter((sentence) => sentence !== null)
+}
+
+function summarizeThroughput(metric: MetricComparison): string | null {
+  const { baseline, candidate, delta, deltaPercent } = metric
+  switch (judge(metric, true)) {
+    case 'unknown':
+      return null
+    case 'same':
+      return 'The compared run handled about as many requests per second as the baseline.'
+    default:
+      return deltaPercent === null
+        ? `The compared run handled ${formatRate(candidate ?? 0)} requests per second instead of ${formatRate(baseline ?? 0)}.`
+        : `The compared run handled ${Math.abs(deltaPercent).toFixed(1)}% ${(delta ?? 0) > 0 ? 'more' : 'fewer'} requests per second than the baseline.`
+  }
+}
+
+function summarizeMetric(
+  subject: string,
+  metric: MetricComparison,
+  format: (value: number | null) => string,
+): string | null {
+  switch (judge(metric, false)) {
+    case 'unknown':
+      return null
+    case 'same':
+      return `${subject} stayed at about ${format(metric.candidate)}.`
+    case 'worse':
+      return `${subject} rose from ${format(metric.baseline)} to ${format(metric.candidate)}.`
+    case 'better':
+      return `${subject} fell from ${format(metric.baseline)} to ${format(metric.candidate)}.`
+  }
+}
+
+export function hasSameSetup(baseline: Run, candidate: Run): boolean {
+  return (
+    baseline.profile.targetUrl === candidate.profile.targetUrl &&
+    baseline.profile.httpMethod === candidate.profile.httpMethod &&
+    describeLoad(baseline.profile) === describeLoad(candidate.profile)
+  )
 }

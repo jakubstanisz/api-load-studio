@@ -1,31 +1,56 @@
-import { lazy, Suspense } from 'react'
-import { useRun } from '../hooks/useRuns'
+import type { UseQueryResult } from '@tanstack/react-query'
+import type { MetricsSample, RunDetails } from '../types/run'
+import { toFullSeconds } from '../utils/chart'
+import { formatLatency, formatLatencyTick, formatRate } from '../utils/format'
 import { ErrorMessage } from './ErrorMessage'
+import { ChartPlaceholder, LazyStripChart } from './LazyStripChart'
+import type { ChartRow, ChartSeries } from './StripChart'
 
-const ComparisonCharts = lazy(() =>
-  import('./ComparisonCharts').then(({ ComparisonCharts }) => ({ default: ComparisonCharts })),
-)
+const SERIES: ChartSeries[] = [
+  { name: 'Baseline', color: 'var(--color-baseline)', isDashed: true },
+  { name: 'Compared run', color: 'var(--color-ink)' },
+]
 
-interface ComparisonTimelineProps {
-  baselineId: string
-  candidateId: string
-}
-
-export function ComparisonTimeline({ baselineId, candidateId }: ComparisonTimelineProps) {
-  const baseline = useRun(baselineId)
-  const candidate = useRun(candidateId)
-  const failed = [baseline, candidate].find((details) => details.isError)
-  const placeholder = <div className="panel h-78 p-5 text-sm text-muted">Loading charts…</div>
-
+export function ComparisonTimeline({ runs }: { runs: UseQueryResult<RunDetails>[] }) {
+  const failed = runs.find(({ isError }) => isError)
   if (failed?.error) {
     return <ErrorMessage error={failed.error} onRetry={() => void failed.refetch()} />
   }
-  if (!baseline.data || !candidate.data) {
-    return placeholder
+  const details = runs.flatMap(({ data }) => data ?? [])
+  if (details.length < runs.length) {
+    return <ChartPlaceholder />
   }
+  const timelines = details.map(({ samples }) => toFullSeconds(samples))
+  if (timelines.some((samples) => samples.length === 0)) {
+    return <p className="text-muted">One of these runs has no values for each second to draw.</p>
+  }
+  const longest = timelines.reduce((longer, samples) => (samples.length > longer.length ? samples : longer))
+  const createRows = (selectValue: (sample: MetricsSample) => number | null): ChartRow[] =>
+    longest.map(({ elapsedMs }, index) => ({
+      seconds: elapsedMs / 1_000,
+      values: timelines.map((samples) => (samples[index] ? selectValue(samples[index]) : null)),
+    }))
+
   return (
-    <Suspense fallback={placeholder}>
-      <ComparisonCharts baseline={baseline.data} candidate={candidate.data} />
-    </Suspense>
+    <LazyStripChart
+      label="Both runs in each second"
+      tracks={[
+        {
+          title: 'Requests per second',
+          rows: createRows((sample) => sample.rps),
+          series: SERIES,
+          formatValue: formatRate,
+          formatAxis: formatRate,
+        },
+        {
+          title: 'p95 latency',
+          rows: createRows((sample) => sample.p95Us),
+          series: SERIES,
+          isTall: true,
+          formatValue: formatLatency,
+          formatAxis: formatLatencyTick,
+        },
+      ]}
+    />
   )
 }

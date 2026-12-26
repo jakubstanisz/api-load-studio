@@ -1,41 +1,87 @@
-import type { RunComparison } from '../types/run'
-import { COMPARED_METRICS } from '../utils/comparison'
-import { ComparedRunSummary } from './ComparedRunSummary'
-import { MetricChange } from './MetricChange'
+import { Link } from 'react-router'
+import type { Run, RunComparison } from '../types/run'
+import { COMPARED_METRICS, describeChange, judge, type Verdict } from '../utils/comparison'
+import { describeLoad, formatDateTime } from '../utils/format'
 
-export function ComparisonTable({ baseline, candidate, metrics }: RunComparison) {
+const VERDICTS: Record<Verdict, { label?: string; className: string }> = {
+  better: { label: 'Better', className: 'font-semibold text-improvement' },
+  worse: { label: 'Worse', className: 'font-semibold text-failure' },
+  same: { className: 'text-muted' },
+  unknown: { className: 'text-muted' },
+}
+
+export function ComparisonTable({ metrics }: Pick<RunComparison, 'metrics'>) {
   return (
-    <div className="panel relative overflow-x-auto">
-      <table className="w-full min-w-[44rem] text-left">
-        <thead className="border-b border-line align-top text-sm">
-          <tr>
-            <th scope="col" className="px-5 py-4 font-medium text-muted">Metric</th>
-            <th scope="col" className="px-3 py-4 font-normal">
-              <ComparedRunSummary title="Baseline" run={baseline} />
-            </th>
-            <th scope="col" className="px-3 py-4 font-normal">
-              <ComparedRunSummary title="Compared run" run={candidate} />
-            </th>
-            <th scope="col" className="px-5 py-4 font-medium text-muted">Change</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {COMPARED_METRICS.map((definition) => {
-            const { key, label, format } = definition
-            const metric = metrics[key]
-            return (
-              <tr key={key}>
-                <th scope="row" className="px-5 py-3 text-sm font-medium">{label}</th>
-                <td className="numeric px-3 py-3 text-xl">{format(metric.baseline)}</td>
-                <td className="numeric px-3 py-3 text-xl">{format(metric.candidate)}</td>
-                <td className="numeric px-5 py-3">
-                  <MetricChange metric={metric} definition={definition} />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+    <table className="numeric w-full text-right">
+      <thead>
+        <tr className="align-bottom">
+          <td />
+          <th scope="col" className="pb-2 pl-3 font-semibold">
+            Baseline
+          </th>
+          <th scope="col" className="pb-2 pl-3 font-semibold">
+            Compared
+          </th>
+          <th scope="col" className="pb-2 pl-3 font-semibold max-sm:hidden">
+            Change
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {COMPARED_METRICS.map((definition) => {
+          const { key, label, isHigherBetter, format } = definition
+          const metric = metrics[key]
+          const verdict = VERDICTS[judge(metric, isHigherBetter)]
+          const change = (
+            <span className={verdict.className}>
+              {describeChange(metric, definition)}
+              {verdict.label ? <span className="sr-only">, {verdict.label.toLowerCase()}</span> : null}
+            </span>
+          )
+          return (
+            <tr key={key} className="border-t border-line align-baseline">
+              <th scope="row" className="py-2.5 text-left font-normal">
+                {label}
+                <span className="block sm:hidden">{change}</span>
+              </th>
+              <td className="py-2.5 pl-3 text-lg whitespace-nowrap">{format(metric.baseline)}</td>
+              <td className="py-2.5 pl-3 text-lg whitespace-nowrap">{format(metric.candidate)}</td>
+              <td className="py-2.5 pl-3 whitespace-nowrap max-sm:hidden">{change}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+export function ComparedRuns({ baseline, candidate }: Pick<RunComparison, 'baseline' | 'candidate'>) {
+  return (
+    <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
+      <ComparedRun title="Baseline" run={baseline} />
+      <ComparedRun title="Compared run" run={candidate} />
     </div>
+  )
+}
+
+function ComparedRun({ title, run }: { title: string; run: Run }) {
+  return (
+    <section className="min-w-0">
+      <h2>{title}</h2>
+      <p className="mt-1">
+        <Link to={`/runs/${run.id}`} className="link font-semibold wrap-anywhere">
+          {run.name}
+        </Link>
+      </p>
+      <p className="wrap-anywhere text-muted">
+        {run.profile.httpMethod} {run.profile.targetUrl}
+      </p>
+      <p className="numeric text-muted">
+        {describeLoad(run.profile)}, {formatDateTime(run.startedAt)}
+      </p>
+      {run.status === 'COMPLETED' ? null : (
+        <p className="text-warning">This run was {run.status === 'FAILED' ? 'interrupted by a failure' : 'cancelled'}.</p>
+      )}
+    </section>
   )
 }

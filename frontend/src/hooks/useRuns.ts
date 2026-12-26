@@ -33,8 +33,11 @@ export function useCancelRun() {
   return useMutation({ mutationFn: cancelRun })
 }
 
-export function useRun(runId: string) {
-  return useQuery({ queryKey: queryKeys.run(runId), queryFn: () => fetchRun(runId) })
+export function useRun(runId?: string) {
+  return useQuery({
+    queryKey: queryKeys.run(runId ?? ''),
+    queryFn: runId ? () => fetchRun(runId) : skipToken,
+  })
 }
 
 export function useDeleteRun() {

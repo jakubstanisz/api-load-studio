@@ -5,7 +5,6 @@ import { expect, it } from 'vitest'
 import { createRun, createSample, page, totals } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
-import { setViewport } from '../test/viewport'
 import { ComparePage } from './ComparePage'
 
 const first = createRun({ id: 'first', name: 'First' })
@@ -17,12 +16,12 @@ const metric = (baseline: number, candidate: number) => ({
   deltaPercent: baseline === 0 ? null : ((candidate - baseline) / baseline) * 100,
 })
 
-function mockApi(candidateSamples = [1, 2].map(createSample)) {
+function mockApi(candidateSamples = [1, 2].map(createSample), other = second) {
   server.use(
     http.get('*/api/runs', () => HttpResponse.json(page([second, first]))),
     http.get('*/api/runs/compare', ({ request }) => {
       const isSwapped = new URL(request.url).searchParams.get('baseline') === 'second'
-      const [baseline, candidate] = isSwapped ? [second, first] : [first, second]
+      const [baseline, candidate] = isSwapped ? [other, first] : [first, other]
       return HttpResponse.json({
         baseline,
         candidate,
@@ -44,20 +43,28 @@ function mockApi(candidateSamples = [1, 2].map(createSample)) {
   )
 }
 
-const row = async (name: string) => within((await screen.findByRole('rowheader', { name })).closest('tr')!)
+const row = async (name: string) => within((await screen.findByRole('rowheader', { name: new RegExp(`^${name}`) })).closest('tr')!)
 
-it('judges each metric in its own direction', async () => {
+it('states the result and judges each metric in its own direction', async () => {
   mockApi()
   renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
 
-  const throughput = await row('Requests per second')
-  expect(throughput.getByText('+50.0%')).toBeInTheDocument()
-  expect(throughput.getByText('Better')).toBeInTheDocument()
-  const latency = await row('p95 latency')
-  expect(latency.getByText('+100.0%')).toBeInTheDocument()
-  expect(latency.getByText('Worse')).toBeInTheDocument()
-  expect((await row('p50 latency')).getByText('About the same')).toBeInTheDocument()
-  expect((await row('Failed requests')).getByText('Worse')).toBeInTheDocument()
+  expect(
+    await screen.findByText('The compared run handled 50.0% more requests per second than the baseline.'),
+  ).toBeInTheDocument()
+  expect((await row('Requests per second')).getAllByText('50.0% higher')[0]).toHaveTextContent('better')
+  expect((await row('p95 latency')).getAllByText('100.0% higher')[0]).toHaveTextContent('worse')
+  expect((await row('p50 latency')).getAllByText('About the same')).not.toHaveLength(0)
+  expect((await row('Failed requests')).getAllByText('5% higher')[0]).toHaveTextContent('worse')
+  expect(screen.getByRole('link', { name: 'Second' })).toHaveAttribute('href', '/runs/second')
+  expect(screen.queryByRole('note')).not.toBeInTheDocument()
+})
+
+it('warns when the runs used a different load', async () => {
+  mockApi([1, 2].map(createSample), { ...second, profile: { ...second.profile, concurrency: 99 } })
+  renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
+
+  expect(await screen.findByRole('note')).toHaveTextContent(/different target or load/)
 })
 
 it('swaps the compared runs', async () => {
@@ -67,7 +74,7 @@ it('swaps the compared runs', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Swap' }))
 
-  expect(await screen.findByText('−50.0%')).toBeInTheDocument()
+  expect(await screen.findByText(/handled 33.3% fewer requests/)).toBeInTheDocument()
   expect(screen.getByLabelText('Baseline')).toHaveValue('second')
 })
 
@@ -80,13 +87,21 @@ it('asks for two runs and prevents choosing the same one twice', async () => {
   expect(await candidates.findByRole('option', { name: /First/ })).toBeDisabled()
 })
 
-it('draws both runs on shared charts', async () => {
+it('draws both runs on one chart', async () => {
   mockApi()
   renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
 
-  const chart = within((await screen.findByText('p95 latency in each second')).closest('figure')!)
-  expect(chart.getByText('Baseline')).toBeInTheDocument()
-  expect(chart.getByText('Compared run')).toBeInTheDocument()
+  const chart = within(await screen.findByRole('figure', { name: 'Both runs in each second' }))
+  expect(chart.getAllByRole('heading').map(({ textContent }) => textContent)).toEqual([
+    'Requests per second',
+    'p95 latency',
+  ])
+  expect(chart.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    'Baseline',
+    'Compared run',
+    'Baseline',
+    'Compared run',
+  ])
 })
 
 it('explains missing charts and keeps the comparison', async () => {
@@ -94,21 +109,5 @@ it('explains missing charts and keeps the comparison', async () => {
   renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
 
   expect(await screen.findByText(/no values for each second/)).toBeInTheDocument()
-  expect((await row('p95 latency')).getByText('Worse')).toBeInTheDocument()
-})
-
-it('shows each metric with its change as a card on narrow screens', async () => {
-  setViewport('mobile')
-  mockApi()
-  renderWithProviders(<ComparePage />, '/compare?baseline=first&candidate=second')
-
-  const cards = within(await screen.findByRole('list', { name: 'Compared metrics' })).getAllByRole('listitem')
-  expect(cards).toHaveLength(5)
-  const throughput = within(cards[0]!)
-  expect(throughput.getByRole('heading', { name: 'Requests per second' })).toBeInTheDocument()
-  expect(throughput.getByText('+50.0%')).toBeInTheDocument()
-  expect(throughput.getByText('Better')).toBeInTheDocument()
-  expect(throughput.getByText('150')).toBeInTheDocument()
-  expect(screen.queryByRole('table')).not.toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Second' })).toHaveAttribute('href', '/runs/second')
+  expect((await row('p95 latency')).getAllByText('100.0% higher')).not.toHaveLength(0)
 })
