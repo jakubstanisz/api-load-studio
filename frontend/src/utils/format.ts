@@ -1,5 +1,5 @@
 import type { LoadProfile } from '../types/loadTest'
-import type { MetricsTotals } from '../types/run'
+import type { MetricsTotals, Run } from '../types/run'
 
 export const MISSING_VALUE = '–'
 
@@ -60,4 +60,20 @@ export function describeLoad(profile: LoadProfile): string {
   return profile.totalRequests === null
     ? `${users} for ${formatCount(profile.durationSeconds ?? 0)} s`
     : `${users}, ${formatCount(profile.totalRequests)} requests`
+}
+
+export function describeProgress({ status, startedAt, finishedAt, profile, totals }: Run): string {
+  const elapsed = formatSeconds(totals.elapsedMs)
+  switch (status) {
+    case 'RUNNING':
+      return profile.durationSeconds === null
+        ? `Running, ${elapsed} so far`
+        : `Running, ${elapsed} of ${formatCount(profile.durationSeconds)} s`
+    case 'COMPLETED':
+      return `Completed ${formatDateTime(finishedAt ?? startedAt)}`
+    case 'CANCELLED':
+      return `Cancelled after ${elapsed}`
+    case 'FAILED':
+      return `Failed after ${elapsed}`
+  }
 }

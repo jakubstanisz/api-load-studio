@@ -1,17 +1,21 @@
+import type { ReactNode } from 'react'
+
 interface ErrorMessageProps {
   error: Error
   onRetry?: () => void
+  children?: ReactNode
 }
 
-export function ErrorMessage({ error, onRetry }: ErrorMessageProps) {
+export function ErrorMessage({ error, onRetry, children }: ErrorMessageProps) {
   return (
-    <div role="alert" className="rounded-md border border-critical/50 bg-critical/10 px-4 py-3 text-sm">
+    <div role="alert" className="border-l-4 border-failure bg-[#fcf1f0] px-4 py-3">
       <p>{error.message}</p>
-      {onRetry && (
+      {children}
+      {onRetry ? (
         <button type="button" className="btn btn-secondary mt-3" onClick={onRetry}>
           Try again
         </button>
-      )}
+      ) : null}
     </div>
   )
 }

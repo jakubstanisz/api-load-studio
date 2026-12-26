@@ -12,7 +12,7 @@ export function ExportLinks({ run }: { run: Run }) {
       className="btn btn-secondary"
       aria-label={`Export ${run.name} as ${format.toUpperCase()}`}
     >
-      {format.toUpperCase()}
+      Export {format.toUpperCase()}
     </a>
   ))
 }

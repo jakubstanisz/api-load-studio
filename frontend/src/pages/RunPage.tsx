@@ -1,71 +1,101 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { ConfirmButton } from '../components/ConfirmButton'
+import { ConnectionNotice } from '../components/ConnectionNotice'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { ExportLinks } from '../components/ExportLinks'
-import { RunConfiguration } from '../components/RunConfiguration'
-import { RunHeader } from '../components/RunHeader'
-import { RunResults } from '../components/RunResults'
+import { RunFacts } from '../components/RunFacts'
+import { RunHeading } from '../components/RunHeading'
+import { RunSummary } from '../components/RunSummary'
+import { RunTimeline } from '../components/RunTimeline'
 import { SamplesTable } from '../components/SamplesTable'
-import { useDeleteRun, useRun } from '../hooks/useRuns'
+import { StartRunButton } from '../components/StartRunButton'
+import { StartRunError } from '../components/StartRunError'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useCancelRun, useDeleteRun, useRun, useStartRun } from '../hooks/useRuns'
+import { useRunStream } from '../hooks/useRunStream'
+import type { RunDetails } from '../types/run'
 
 const NOT_FOUND = 404
 
 export function RunPage() {
   const runId = useParams().runId!
-  const navigate = useNavigate()
-  const details = useRun(runId)
-  const deleteRun = useDeleteRun()
+  const saved = useRun(runId)
 
-  if (details.isPending) {
-    return <p className="text-muted">Loading run…</p>
+  if (saved.isPending) {
+    return <p className="text-muted">Loading the run…</p>
   }
-  if (details.isError) {
-    const isMissing = details.error instanceof ApiError && details.error.status === NOT_FOUND
+  if (saved.isError && !saved.data) {
+    const isMissing = saved.error instanceof ApiError && saved.error.status === NOT_FOUND
     return (
       <div className="max-w-prose space-y-4">
-        <h1 className="text-2xl font-semibold">{isMissing ? 'Run not found' : 'Run could not be loaded'}</h1>
-        <ErrorMessage error={details.error} onRetry={isMissing ? undefined : () => void details.refetch()} />
-        <Link to="/history" className="btn btn-secondary">
-          Go to History
-        </Link>
+        <h1>{isMissing ? 'Run not found' : 'Run could not be loaded'}</h1>
+        <ErrorMessage error={saved.error} onRetry={isMissing ? undefined : () => void saved.refetch()} />
+        <p>
+          <Link to="/" className="link">
+            See all runs
+          </Link>
+        </p>
       </div>
     )
   }
+  return <RunReport key={runId} saved={saved.data} />
+}
 
-  const { run, samples } = details.data
-  const isActive = run.status === 'RUNNING'
+function RunReport({ saved }: { saved: RunDetails }) {
+  const isLive = saved.run.status === 'RUNNING'
+  const stream = useRunStream(saved.run.id, isLive)
+  const { run, samples } = isLive ? (stream.details ?? saved) : saved
+  const isRunning = run.status === 'RUNNING'
+  const navigate = useNavigate()
+  const startRun = useStartRun()
+  const cancelRun = useCancelRun()
+  const deleteRun = useDeleteRun()
+  const isCancelling = cancelRun.isPending || cancelRun.isSuccess
+  useDocumentTitle(run.name)
 
   return (
-    <div className="space-y-4">
-      <RunHeader
+    <article className="space-y-8">
+      <RunHeading
         run={run}
         actions={
-          isActive ? (
-            <Link to={`/?run=${run.id}`} className="btn btn-primary">
-              Watch live
-            </Link>
+          isRunning ? (
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={isCancelling}
+              onClick={() => cancelRun.mutate(run.id)}
+            >
+              {isCancelling ? 'Cancelling…' : 'Cancel run'}
+            </button>
           ) : (
             <>
-              <ExportLinks run={run} />
+              {run.loadTestId ? (
+                <StartRunButton label="Run again" loadTestId={run.loadTestId} startRun={startRun} />
+              ) : null}
               <Link to={`/compare?baseline=${run.id}`} className="btn btn-secondary">
                 Compare
               </Link>
+              <ExportLinks run={run} />
               <ConfirmButton
                 label="Delete"
-                confirmLabel="Confirm"
+                confirmLabel="Confirm delete"
                 ariaLabel={`Delete run ${run.name}`}
                 disabled={deleteRun.isPending}
-                onConfirm={() => deleteRun.mutate(run.id, { onSuccess: () => void navigate('/history') })}
+                onConfirm={() => deleteRun.mutate(run.id, { onSuccess: () => void navigate('/') })}
               />
             </>
           )
         }
       />
-      {deleteRun.isError && <ErrorMessage error={deleteRun.error} />}
-      <RunResults run={run} samples={samples} />
-      <SamplesTable samples={samples} />
-      <RunConfiguration run={run} />
-    </div>
+      {isLive ? <ConnectionNotice connection={stream.connection} onReconnect={stream.reconnect} /> : null}
+      {startRun.isError ? <StartRunError error={startRun.error} /> : null}
+      {cancelRun.isError && isRunning ? <ErrorMessage error={cancelRun.error} /> : null}
+      {deleteRun.isError ? <ErrorMessage error={deleteRun.error} /> : null}
+      <RunSummary run={run} />
+      <RunTimeline run={run} samples={samples} />
+      <RunFacts run={run} />
+      {isRunning ? null : <SamplesTable samples={samples} />}
+    </article>
   )
 }

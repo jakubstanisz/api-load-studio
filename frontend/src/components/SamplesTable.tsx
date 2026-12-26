@@ -14,24 +14,24 @@ const COLUMNS: { label: string; render: (sample: MetricsSample) => string }[] = 
 
 export function SamplesTable({ samples }: { samples: MetricsSample[] }) {
   return (
-    <details className="panel p-5">
-      <summary className="font-semibold">Values for each second</summary>
-      <div className="mt-3 max-h-96 overflow-auto">
-        <table className="numeric w-full text-right text-sm">
-          <thead className="sticky top-0 bg-panel text-muted">
+    <details>
+      <summary className="w-fit text-xl font-semibold">Values for each second</summary>
+      <div className="mt-3 max-h-112 overflow-auto" role="region" aria-label="Values for each second" tabIndex={0}>
+        <table className="numeric w-full text-right">
+          <thead className="sticky top-0 bg-page">
             <tr>
               {COLUMNS.map(({ label }) => (
-                <th key={label} scope="col" className="px-3 py-2 font-medium first:pl-0 first:text-left">
+                <th key={label} scope="col" className="px-3 py-2 font-semibold first:pl-0 first:text-left">
                   {label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody>
             {samples.map((sample) => (
-              <tr key={sample.sequence}>
+              <tr key={sample.sequence} className="border-t border-line">
                 {COLUMNS.map(({ label, render }) => (
-                  <td key={label} className="px-3 py-2 whitespace-nowrap first:pl-0 first:text-left">
+                  <td key={label} className="px-3 py-1.5 whitespace-nowrap first:pl-0 first:text-left">
                     {render(sample)}
                   </td>
                 ))}

@@ -24,12 +24,15 @@ const MAX_ATTEMPTS = 6
 const FIRST_RETRY_DELAY_MS = 1_000
 const MAX_RETRY_DELAY_MS = 8_000
 
-export function useRunStream(runId: string) {
+export function useRunStream(runId: string, isEnabled = true) {
   const queryClient = useQueryClient()
   const [connectionKey, setConnectionKey] = useState(0)
   const [state, dispatch] = useReducer(reduce, { runId, connection: 'connecting' })
 
   useEffect(() => {
+    if (!isEnabled) {
+      return
+    }
     let source: EventSource | undefined
     let retryTimer: number | undefined
     let failedAttempts = 0
@@ -70,7 +73,7 @@ export function useRunStream(runId: string) {
       window.clearTimeout(retryTimer)
       source?.close()
     }
-  }, [runId, connectionKey, queryClient])
+  }, [runId, isEnabled, connectionKey, queryClient])
 
   const reconnect = useCallback(() => setConnectionKey((key) => key + 1), [])
 

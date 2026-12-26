@@ -21,7 +21,6 @@
   --color-failure-dark: #8f1d17;
   --color-improvement: #0b6148;
 
-  --color-base: var(--color-page);
   --color-panel: var(--color-page);
   --color-raised: var(--color-paper);
   --color-accent: var(--color-action);
