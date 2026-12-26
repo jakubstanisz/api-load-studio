@@ -8,16 +8,16 @@
 
 <p>
   <a href="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-2a78d6">
-  <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4-2a78d6">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-2a78d6">
-  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-2a78d6">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-2a78d6"></a>
+  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-0b6148">
+  <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4-0b6148">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-0b6148">
+  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-0b6148">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-0b6148"></a>
 </p>
 
 [Quick start](#quick-start) | [Screenshots](#screenshots) | [Architecture](#architecture) | [Configuration](#configuration) | [Development](#development)
 
-<img src="docs/images/demo.gif" alt="Demo test from start to finish, with throughput, latency percentiles and status codes updating live">
+<img src="docs/images/demo.gif" alt="Demo test from start to finish, with the result in plain sentences and a chart of throughput and latency that fills every second">
 
 <sub>The 30-second demo test, played about four times faster.</sub>
 
@@ -29,8 +29,8 @@
 |---|---|
 | **Load tests** | Up to 1,000 virtual users, limited by time or by number of requests |
 | **Live metrics** | Requests per second, p50, p95, p99 and status codes, updated every second |
-| **History** | Finished runs with search and filters, on desktop and phone |
-| **Comparison** | Two runs on shared charts, with a verdict for each metric |
+| **Run history** | Every run with search and filters, on desktop and phone |
+| **Comparison** | What changed between two runs, in plain sentences, a table and one shared chart |
 | **Export** | CSV with one row per second, or JSON with the complete result |
 | **Built-in demo** | An endpoint with adjustable latency and errors, so you need no other service |
 
@@ -63,9 +63,9 @@ The stack starts with local default values. To change them, copy `.env.example` 
 
 1. Open http://localhost:3000 and select **Run the demo**.
 2. Watch the metrics update every second. **Cancel run** stops the test and keeps its partial results.
-3. Under **Saved tests**, open **Demo endpoint**. Change `delayMs=40` to `delayMs=120` in the target URL, then select **Save and run**.
-4. Open **History**, select both runs and choose **Compare selected**.
-5. Export a run as CSV (one row per second) or JSON (the complete result).
+3. Open **Tests** and select **Edit** next to **Demo endpoint**. Change `delayMs=40` to `delayMs=120` in the target URL, then select **Save and run**.
+4. Open **Runs**, select both runs and choose **Compare selected runs**.
+5. Open a run and export it as CSV (one row per second) or JSON (the complete result).
 
 The demo endpoint is `/api/demo/simulate`. It accepts `delayMs`, `jitterMs` and `errorRate`, a fraction from 0 to 1.
 
@@ -76,11 +76,11 @@ The backend sends the requests, so `localhost` in a target URL means the backend
 <table>
   <tr>
     <th>Comparison of two runs</th>
-    <th>History on a phone</th>
+    <th>Runs on a phone</th>
   </tr>
   <tr>
-    <td width="68%" valign="top"><img src="docs/images/comparison.png" alt="Comparison of two runs with the change of each metric, overlaid charts and both latency spreads"></td>
-    <td width="32%" valign="top"><img src="docs/images/history-mobile.png" alt="Run history as cards on a phone"></td>
+    <td width="68%" valign="top"><img src="docs/images/comparison.png" alt="Comparison of two runs with a summary sentence, the change of each metric and both runs on one chart"></td>
+    <td width="32%" valign="top"><img src="docs/images/runs-mobile.png" alt="List of runs with p95 latency and failed requests on a phone"></td>
   </tr>
 </table>
 
