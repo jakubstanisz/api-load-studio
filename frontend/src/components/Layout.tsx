@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 const LINKS = [
   { to: '/', label: 'New test' },
@@ -10,19 +10,17 @@ export function Layout() {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
-          <span className="text-lg font-semibold [font-stretch:90%]">API Load &amp; Latency Studio</span>
-          <nav aria-label="Main" className="flex gap-1">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4 py-2 sm:px-6">
+          <Link to="/" className="text-xl font-bold">
+            Load Studio
+          </Link>
+          <nav aria-label="Main" className="flex gap-x-5">
             {LINKS.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/'}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-1.5 text-sm font-medium ${
-                    isActive ? 'bg-raised text-ink' : 'text-muted hover:text-ink'
-                  }`
-                }
+                className="border-b-2 border-transparent py-2 text-muted hover:text-ink aria-[current=page]:border-action aria-[current=page]:text-ink"
               >
                 {label}
               </NavLink>
@@ -30,7 +28,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-[88rem] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
         <Outlet />
       </main>
     </div>
