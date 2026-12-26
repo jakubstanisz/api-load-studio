@@ -11,22 +11,23 @@ import {
   type LimitMode,
   type LoadTestFormValues,
 } from '../utils/loadTestForm'
-import { ErrorMessage } from './ErrorMessage'
 import { FormField } from './FormField'
 import { HeadersEditor } from './HeadersEditor'
+import { StartRunError } from './StartRunError'
 
 export type FormAction = 'save' | 'run'
 
 interface LoadTestFormProps {
   initialValues: LoadTestFormValues
   settings?: Settings
-  isEditing: boolean
+  canFillDemo: boolean
   isPending: boolean
-  isRunActive: boolean
   error: Error | null
   onSubmit: (request: LoadTestRequest, action: FormAction) => void
-  onReset: () => void
 }
+
+type TextField = 'name' | 'targetUrl' | 'body'
+type NumberField = 'concurrency' | 'requestTimeoutMs' | 'durationSeconds' | 'totalRequests'
 
 const LIMIT_MODES: { value: LimitMode; label: string }[] = [
   { value: 'duration', label: 'After a set time' },
@@ -36,19 +37,19 @@ const LIMIT_MODES: { value: LimitMode; label: string }[] = [
 export function LoadTestForm({
   initialValues,
   settings,
-  isEditing,
+  canFillDemo,
   isPending,
-  isRunActive,
   error,
   onSubmit,
-  onReset,
 }: LoadTestFormProps) {
   const [values, setValues] = useState(initialValues)
   const [clientErrors, setClientErrors] = useState<FormErrors>({})
+  const [isRequestOpen, setIsRequestOpen] = useState(initialValues.headers.length > 0 || initialValues.body !== '')
 
   const serverErrors = error instanceof ApiError ? toFormErrors(error.violations) : {}
   const errors: FormErrors = { ...serverErrors, ...clientErrors }
-  const hasFieldErrorFromServer = Object.keys(serverErrors).length > 0
+  const isShownAtField = Object.keys(serverErrors).length > 0
+  const hasHiddenError = Boolean(errors.headers ?? errors.body)
 
   const update = (change: Partial<LoadTestFormValues>) => setValues((current) => ({ ...current, ...change }))
 
@@ -65,7 +66,12 @@ export function LoadTestForm({
     submit('run')
   }
 
-  const inputProps = (field: 'name' | 'targetUrl' | 'body' | NumberField) => ({
+  const fillDemo = () => {
+    setValues(DEMO_FORM)
+    setClientErrors({})
+  }
+
+  const inputProps = (field: TextField | NumberField) => ({
     id: field,
     className: 'field',
     value: values[field],
@@ -77,29 +83,15 @@ export function LoadTestForm({
   const numberProps = (field: NumberField) => ({ ...inputProps(field), inputMode: 'numeric' as const })
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="panel space-y-4 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-xl font-semibold">{isEditing ? 'Edit test' : 'New test'}</h1>
-        <div className="flex gap-2">
-          {isEditing && (
-            <button type="button" className="btn btn-secondary" onClick={onReset}>
-              Start new
-            </button>
-          )}
-          {!isEditing && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                setValues(DEMO_FORM)
-                setClientErrors({})
-              }}
-            >
-              Fill with demo
-            </button>
-          )}
-        </div>
-      </div>
+    <form noValidate onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+      {canFillDemo ? (
+        <p>
+          Want to try it first?{' '}
+          <button type="button" className="link" onClick={fillDemo}>
+            Fill in the demo test
+          </button>
+        </p>
+      ) : null}
 
       <FormField id="name" label="Name" error={errors.name}>
         <input {...inputProps('name')} maxLength={120} placeholder="Checkout under peak load" />
@@ -109,12 +101,12 @@ export function LoadTestForm({
         id="targetUrl"
         label="Target URL"
         error={errors.targetUrl}
-        hint={settings && `Allowed hosts: ${settings.allowedTargetHosts.join(', ')}`}
+        hint={settings ? `Allowed hosts: ${settings.allowedTargetHosts.join(', ')}` : undefined}
       >
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:flex-col">
           <select
             aria-label="HTTP method"
-            className="field w-28 shrink-0"
+            className="field shrink-0 sm:w-32"
             value={values.httpMethod}
             onChange={(event) => update({ httpMethod: event.target.value as HttpMethod })}
           >
@@ -126,24 +118,47 @@ export function LoadTestForm({
         </div>
       </FormField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="concurrency" label="Virtual users" error={errors.concurrency}>
+      <details
+        open={isRequestOpen || hasHiddenError}
+        onToggle={(event) => setIsRequestOpen(event.currentTarget.open)}
+      >
+        <summary className="w-fit font-semibold">Headers and body</summary>
+        <div className="mt-4 space-y-6">
+          <HeadersEditor headers={values.headers} error={errors.headers} onChange={(headers) => update({ headers })} />
+          <FormField id="body" label="Request body" error={errors.body}>
+            <textarea {...inputProps('body')} rows={5} />
+          </FormField>
+        </div>
+      </details>
+
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+        <FormField
+          id="concurrency"
+          label="Virtual users"
+          error={errors.concurrency}
+          hint="Each user waits for a response before sending the next request."
+        >
           <input {...numberProps('concurrency')} />
         </FormField>
-        <FormField id="requestTimeoutMs" label="Request timeout (ms)" error={errors.requestTimeoutMs}>
+        <FormField
+          id="requestTimeoutMs"
+          label="Request timeout (ms)"
+          error={errors.requestTimeoutMs}
+          hint="Slower requests count as failed."
+        >
           <input {...numberProps('requestTimeoutMs')} />
         </FormField>
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-sm font-medium">Stop the test</legend>
-        <div className="mb-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <legend className="mb-2 font-semibold">Stop the test</legend>
+        <div className="mb-4 flex flex-wrap gap-x-6 gap-y-2">
           {LIMIT_MODES.map(({ value, label }) => (
             <label key={value} className="flex items-center gap-2">
               <input
                 type="radio"
                 name="limitMode"
-                className="accent-accent"
+                className="size-4.5 accent-action"
                 checked={values.limitMode === value}
                 onChange={() => update({ limitMode: value })}
               />
@@ -151,40 +166,29 @@ export function LoadTestForm({
             </label>
           ))}
         </div>
-        {values.limitMode === 'duration' ? (
-          <FormField id="durationSeconds" label="Duration (seconds)" error={errors.durationSeconds}>
-            <input {...numberProps('durationSeconds')} />
-          </FormField>
-        ) : (
-          <FormField id="totalRequests" label="Total requests" error={errors.totalRequests}>
-            <input {...numberProps('totalRequests')} />
-          </FormField>
-        )}
+        <div className="sm:w-1/2 sm:pr-2">
+          {values.limitMode === 'duration' ? (
+            <FormField id="durationSeconds" label="Duration (seconds)" error={errors.durationSeconds}>
+              <input {...numberProps('durationSeconds')} />
+            </FormField>
+          ) : (
+            <FormField id="totalRequests" label="Total requests" error={errors.totalRequests}>
+              <input {...numberProps('totalRequests')} />
+            </FormField>
+          )}
+        </div>
       </fieldset>
 
-      <HeadersEditor
-        headers={values.headers}
-        error={errors.headers}
-        onChange={(headers) => update({ headers })}
-      />
-
-      <FormField id="body" label="Request body" error={errors.body}>
-        <textarea {...inputProps('body')} rows={3} placeholder="Optional" />
-      </FormField>
-
-      {error && !hasFieldErrorFromServer && <ErrorMessage error={error} />}
+      {error && !isShownAtField ? <StartRunError error={error} /> : null}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn btn-primary" disabled={isPending || isRunActive}>
+        <button type="submit" className="btn btn-primary" disabled={isPending}>
           Save and run
         </button>
         <button type="button" className="btn btn-secondary" disabled={isPending} onClick={() => submit('save')}>
           Save
         </button>
       </div>
-      {isRunActive && <p className="text-sm text-muted">Wait for the active run to finish, or cancel it.</p>}
     </form>
   )
 }
-
-type NumberField = 'concurrency' | 'requestTimeoutMs' | 'durationSeconds' | 'totalRequests'

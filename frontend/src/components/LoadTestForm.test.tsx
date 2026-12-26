@@ -11,12 +11,10 @@ function renderForm(overrides: Partial<Parameters<typeof LoadTestForm>[0]> = {})
   renderWithProviders(
     <LoadTestForm
       initialValues={EMPTY_FORM}
-      isEditing={false}
+      canFillDemo
       isPending={false}
-      isRunActive={false}
       error={null}
       onSubmit={onSubmit}
-      onReset={vi.fn()}
       {...overrides}
     />,
   )
@@ -26,7 +24,7 @@ function renderForm(overrides: Partial<Parameters<typeof LoadTestForm>[0]> = {})
 it('runs the demo test in two clicks', async () => {
   const onSubmit = renderForm()
 
-  await userEvent.click(screen.getByRole('button', { name: 'Fill with demo' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Fill in the demo test' }))
   await userEvent.click(screen.getByRole('button', { name: 'Save and run' }))
 
   expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
@@ -77,9 +75,14 @@ it('edits headers and the request limit', async () => {
   )
 })
 
-it('prevents starting a second run', () => {
-  renderForm({ isRunActive: true })
+it('opens the headers and body when the test already uses them', () => {
+  renderForm({ initialValues: { ...EMPTY_FORM, body: '{"id":1}' } })
 
-  expect(screen.getByRole('button', { name: 'Save and run' })).toBeDisabled()
-  expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+  expect(screen.getByLabelText('Request body')).toBeVisible()
+})
+
+it('reveals a hidden field that has an error', () => {
+  renderForm({ error: new ApiError(400, 'Request validation failed', [{ field: 'headers', message: 'Host is not allowed' }]) })
+
+  expect(screen.getByText('Host is not allowed')).toBeVisible()
 })

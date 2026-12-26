@@ -11,7 +11,7 @@ interface FieldProps {
 export function FormField({ id, label, error, hint, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <label htmlFor={id} className="mb-1 block font-semibold">
         {label}
       </label>
       {children}
@@ -21,16 +21,10 @@ export function FormField({ id, label, error, hint, children }: FieldProps) {
 }
 
 export function FieldNote({ id, error, hint }: Pick<FieldProps, 'id' | 'error' | 'hint'>) {
-  if (error) {
-    return (
-      <p id={`${id}-note`} className="mt-1 text-sm text-critical">
-        {error}
-      </p>
-    )
-  }
-  return hint ? (
-    <p id={`${id}-note`} className="mt-1 text-sm text-muted">
-      {hint}
+  const text = error ?? hint
+  return text ? (
+    <p id={`${id}-note`} className={`mt-1 wrap-anywhere ${error ? 'text-failure' : 'text-muted'}`}>
+      {text}
     </p>
   ) : null
 }

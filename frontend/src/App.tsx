@@ -6,7 +6,8 @@ import { RunsPage } from './pages/RunsPage'
 
 const RunPage = lazy(() => import('./pages/RunPage').then((module) => ({ default: module.RunPage })))
 const ComparePage = lazy(() => import('./pages/ComparePage').then((module) => ({ default: module.ComparePage })))
-const NewTestPage = lazy(() => import('./pages/NewTestPage').then((module) => ({ default: module.NewTestPage })))
+const TestsPage = lazy(() => import('./pages/TestsPage').then((module) => ({ default: module.TestsPage })))
+const TestFormPage = lazy(() => import('./pages/TestFormPage').then((module) => ({ default: module.TestFormPage })))
 
 export function App() {
   return (
@@ -16,7 +17,9 @@ export function App() {
         <Route path="history" element={<HistoryRedirect />} />
         <Route path="runs/:runId" element={<RunPage />} />
         <Route path="compare" element={<ComparePage />} />
-        <Route path="tests/new" element={<NewTestPage />} />
+        <Route path="tests" element={<TestsPage />} />
+        <Route path="tests/new" element={<TestFormPage />} />
+        <Route path="tests/:testId" element={<TestFormPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
