@@ -17,7 +17,7 @@
 
 [Quick start](#quick-start) | [Screenshots](#screenshots) | [Architecture](#architecture) | [Configuration](#configuration) | [Development](#development)
 
-<img src="docs/images/demo.gif" alt="Demo test from start to finish, with the result in plain sentences and charts of throughput, latency and failures that fill every second">
+<img src="docs/images/demo.gif" alt="Demo test from start to finish: the test form next to live numbers, a latency spread and charts that fill every second">
 
 <sub>The 30-second demo test, played about four times faster.</sub>
 
@@ -63,9 +63,9 @@ The stack starts with local default values. To change them, copy `.env.example` 
 
 1. Open http://localhost:3000 and select **Run the demo**.
 2. Watch the metrics update every second. **Cancel run** stops the test and keeps its partial results.
-3. Open **Tests** and select **Edit** next to **Demo endpoint**. Change `delayMs=40` to `delayMs=120` in the target URL, then select **Save and run**.
-4. Open **Runs**, select both runs and choose **Compare selected runs**.
-5. Open a run and export it as CSV (one row per second) or JSON (the complete result).
+3. Under **Saved tests**, select **Edit** below **Demo endpoint**. Change `delayMs=40` to `delayMs=120` in the target URL, then select **Save and run**.
+4. Open **History**, select both runs and choose **Compare selected runs**.
+5. Open a run in **History** and export it as CSV (one row per second) or JSON (the complete result).
 
 The demo endpoint is `/api/demo/simulate`. It accepts `delayMs`, `jitterMs` and `errorRate`, a fraction from 0 to 1.
 
@@ -76,7 +76,7 @@ The backend sends the requests, so `localhost` in a target URL means the backend
 <table>
   <tr>
     <th>Comparison of two runs</th>
-    <th>Runs on a phone</th>
+    <th>History on a phone</th>
   </tr>
   <tr>
     <td width="68%" valign="top"><img src="docs/images/comparison.png" alt="Comparison of two runs with a summary sentence, the change of each metric and both runs on one chart"></td>
