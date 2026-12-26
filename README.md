@@ -17,7 +17,7 @@
 
 [Quick start](#quick-start) | [Screenshots](#screenshots) | [Architecture](#architecture) | [Configuration](#configuration) | [Development](#development)
 
-<img src="docs/images/demo.gif" alt="Demo test from start to finish, with the result in plain sentences and a chart of throughput and latency that fills every second">
+<img src="docs/images/demo.gif" alt="Demo test from start to finish, with the result in plain sentences and charts of throughput, latency and failures that fill every second">
 
 <sub>The 30-second demo test, played about four times faster.</sub>
 
