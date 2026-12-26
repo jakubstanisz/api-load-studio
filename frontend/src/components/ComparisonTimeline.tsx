@@ -8,7 +8,7 @@ import type { ChartRow, ChartSeries } from './StripChart'
 
 const SERIES: ChartSeries[] = [
   { name: 'Baseline', color: 'var(--color-baseline)', isDashed: true },
-  { name: 'Compared run', color: 'var(--color-ink)' },
+  { name: 'Compared run', color: 'var(--color-compared)', shape: 'area' },
 ]
 
 export function ComparisonTimeline({ runs }: { runs: UseQueryResult<RunDetails>[] }) {
@@ -46,7 +46,7 @@ export function ComparisonTimeline({ runs }: { runs: UseQueryResult<RunDetails>[
           title: 'p95 latency',
           rows: createRows((sample) => sample.p95Us),
           series: SERIES,
-          isTall: true,
+          height: 'tall',
           formatValue: formatLatency,
           formatAxis: formatLatencyTick,
         },

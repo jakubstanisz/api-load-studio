@@ -1,37 +1,15 @@
 import type { Run } from '../types/run'
-import { formatCount, formatLatency, formatPercent } from '../utils/format'
-import { listOutcomes } from '../utils/outcomes'
+import { formatCount } from '../utils/format'
 import { FactTable } from './FactTable'
+import { Responses } from './Responses'
 
 export function RunFacts({ run }: { run: Run }) {
   const { profile, totals } = run
-  const outcomes = listOutcomes(totals)
-  const outcomeCount = outcomes.reduce((sum, { count }) => sum + count, 0)
   const headers = Object.entries(profile.headers)
 
   return (
-    <div className="grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-      <FactTable
-        title="Response time"
-        facts={[
-          { label: 'Fastest', value: formatLatency(totals.minUs) },
-          { label: 'p50, half are faster', value: formatLatency(totals.p50Us) },
-          { label: 'p95, 1 in 20 is slower', value: formatLatency(totals.p95Us) },
-          { label: 'p99, 1 in 100 is slower', value: formatLatency(totals.p99Us) },
-          { label: 'Slowest', value: formatLatency(totals.maxUs) },
-        ]}
-      />
-      <FactTable
-        title="Responses"
-        facts={outcomes.map(({ label, count, isFailure }) => ({
-          label,
-          value: formatCount(count),
-          note: formatPercent(count / outcomeCount),
-          isFailure,
-        }))}
-      >
-        {outcomes.length === 0 ? <p className="text-muted">No responses yet.</p> : null}
-      </FactTable>
+    <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <Responses totals={totals} />
       <FactTable
         title="Test setup"
         facts={[

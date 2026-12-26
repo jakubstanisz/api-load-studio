@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { Run, RunComparison } from '../types/run'
+import type { MetricComparison, Run, RunComparison } from '../types/run'
 import { COMPARED_METRICS, describeChange, judge, type Verdict } from '../utils/comparison'
 import { describeLoad, formatDateTime } from '../utils/format'
 
@@ -22,6 +22,7 @@ export function ComparisonTable({ metrics }: Pick<RunComparison, 'metrics'>) {
           <th scope="col" className="pb-2 pl-3 font-semibold">
             Compared
           </th>
+          <td className="max-md:hidden" />
           <th scope="col" className="pb-2 pl-3 font-semibold max-sm:hidden">
             Change
           </th>
@@ -46,12 +47,27 @@ export function ComparisonTable({ metrics }: Pick<RunComparison, 'metrics'>) {
               </th>
               <td className="py-2.5 pl-3 text-lg whitespace-nowrap">{format(metric.baseline)}</td>
               <td className="py-2.5 pl-3 text-lg whitespace-nowrap">{format(metric.candidate)}</td>
+              <td aria-hidden className="w-2/5 pl-10 align-middle max-md:hidden">
+                <PairedBars baseline={metric.baseline} candidate={metric.candidate} />
+              </td>
               <td className="py-2.5 pl-3 whitespace-nowrap max-sm:hidden">{change}</td>
             </tr>
           )
         })}
       </tbody>
     </table>
+  )
+}
+
+function PairedBars({ baseline, candidate }: Pick<MetricComparison, 'baseline' | 'candidate'>) {
+  const longest = Math.max(baseline ?? 0, candidate ?? 0)
+  const width = (value: number | null) => `${longest === 0 ? 0 : ((value ?? 0) / longest) * 100}%`
+
+  return (
+    <div className="space-y-0.5">
+      <div className="h-2.5 rounded-r-sm bg-baseline" style={{ width: width(baseline) }} />
+      <div className="h-2.5 rounded-r-sm bg-compared" style={{ width: width(candidate) }} />
+    </div>
   )
 }
 

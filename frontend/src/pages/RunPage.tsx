@@ -4,6 +4,7 @@ import { ConfirmButton } from '../components/ConfirmButton'
 import { ConnectionNotice } from '../components/ConnectionNotice'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { ExportLinks } from '../components/ExportLinks'
+import { LatencySpread } from '../components/LatencySpread'
 import { RunFacts } from '../components/RunFacts'
 import { RunHeading } from '../components/RunHeading'
 import { RunSummary } from '../components/RunSummary'
@@ -94,6 +95,7 @@ function RunReport({ saved }: { saved: RunDetails }) {
       {deleteRun.isError ? <ErrorMessage error={deleteRun.error} /> : null}
       <RunSummary run={run} />
       <RunTimeline run={run} samples={samples} />
+      <LatencySpread runs={[{ totals: run.totals }]} />
       <RunFacts run={run} />
       {isRunning ? null : <SamplesTable samples={samples} />}
     </article>

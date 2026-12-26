@@ -1,10 +1,12 @@
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Fragment } from 'react'
+import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { createTimeAxis, createValueAxis, type ChartAxis } from '../utils/chart'
 
 export interface ChartSeries {
   name: string
   color: string
   isDashed?: boolean
+  shape?: 'line' | 'area' | 'band' | 'bar'
 }
 
 export interface ChartRow {
@@ -16,7 +18,7 @@ export interface ChartTrack {
   title: string
   rows: ChartRow[]
   series: ChartSeries[]
-  isTall?: boolean
+  height?: 'short' | 'medium' | 'tall'
   formatValue: (value: number) => string
   formatAxis: (value: number) => string
 }
@@ -27,6 +29,7 @@ interface StripChartProps {
   expectedSeconds?: number
 }
 
+const HEIGHTS = { short: 'h-24', medium: 'h-48', tall: 'h-72' }
 const SYNC_ID = 'strip-chart'
 const DASH_PATTERN = '6 4'
 const AXIS_TEXT = { fill: 'var(--color-muted)', fontSize: 14 }
@@ -51,8 +54,9 @@ interface TrackProps {
 }
 
 function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
-  const { title, rows, series, isTall, formatValue, formatAxis } = track
-  const valueAxis = createValueAxis(Math.max(0, ...rows.flatMap(({ values }) => values.map((value) => value ?? 0))))
+  const { title, rows, series, height = 'medium', formatValue, formatAxis } = track
+  const highest = Math.max(0, ...rows.flatMap(({ values }) => values.map((value) => value ?? 0)))
+  const valueAxis = height === 'short' ? { ticks: [0, Math.max(highest, 1)], max: Math.max(highest, 1) } : createValueAxis(highest)
 
   return (
     <div className={hasTimeLabels ? '' : 'mb-4'}>
@@ -60,9 +64,9 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
         <h2 className="text-base font-semibold">{title}</h2>
         {series.length > 1 ? <Legend series={series} /> : null}
       </div>
-      <div className={isTall ? 'h-64' : 'h-44'}>
+      <div className={HEIGHTS[height]}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart
+          <ComposedChart
             data={rows}
             syncId={SYNC_ID}
             margin={{ top: 8, right: 20, bottom: 0, left: 4 }}
@@ -92,6 +96,7 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
               width={64}
             />
             <Tooltip
+              separator=": "
               isAnimationActive={false}
               cursor={{ stroke: 'var(--color-ink)', strokeWidth: 1 }}
               contentStyle={{
@@ -106,25 +111,57 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
               labelFormatter={(seconds) => `At ${Number(seconds).toFixed(0)} s`}
               formatter={(value) => formatValue(Number(value))}
             />
-            {series.map(({ name, color, isDashed }, index) => (
-              <Line
-                key={name}
-                name={name}
-                dataKey={(row: ChartRow) => row.values[index]}
-                stroke={color}
-                strokeWidth={2}
-                strokeDasharray={isDashed ? DASH_PATTERN : undefined}
-                dot={rows.length === 1}
-                activeDot={{ r: 4, stroke: 'var(--color-paper)', strokeWidth: 2 }}
-                isAnimationActive={false}
-                type="linear"
-              />
-            ))}
-          </LineChart>
+            {series.map((item, index) => renderSeries(item, index, rows.length === 1))}
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
     </div>
   )
+}
+
+function renderSeries({ name, color, isDashed, shape = 'line' }: ChartSeries, index: number, hasSinglePoint: boolean) {
+  const shared = {
+    name,
+    dataKey: (row: ChartRow) => row.values[index],
+    isAnimationActive: false,
+  }
+  if (shape === 'bar') {
+    return <Bar key={name} {...shared} fill={color} maxBarSize={14} radius={[2, 2, 0, 0]} />
+  }
+  const stroke = {
+    ...shared,
+    stroke: color,
+    strokeWidth: 2.5,
+    strokeDasharray: isDashed ? DASH_PATTERN : undefined,
+    dot: hasSinglePoint,
+    activeDot: { r: 5, fill: color, stroke: 'var(--color-page)', strokeWidth: 2 },
+    type: 'monotone' as const,
+  }
+  if (shape === 'area') {
+    return <Area key={name} {...stroke} fill={color} fillOpacity={0.18} />
+  }
+  return (
+    <Fragment key={name}>
+      {shape === 'band' ? (
+        <Area
+          dataKey={(row: ChartRow) => toBand(row.values, index)}
+          fill={color}
+          fillOpacity={0.24}
+          stroke="none"
+          activeDot={false}
+          isAnimationActive={false}
+          tooltipType="none"
+          type="monotone"
+        />
+      ) : null}
+      <Line {...stroke} />
+    </Fragment>
+  )
+}
+
+function toBand(values: ChartRow['values'], index: number): [number, number] | null {
+  const upper = values[index]
+  return upper == null ? null : [index === 0 ? 0 : (values[index - 1] ?? 0), upper]
 }
 
 function Legend({ series }: { series: ChartSeries[] }) {

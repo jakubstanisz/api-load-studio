@@ -14,14 +14,16 @@
 
   --color-action: #0b6148;
   --color-action-dark: #084a37;
-  --color-p50: #5089cc;
-  --color-p95: #2259a0;
-  --color-p99: #0e2f60;
+  --color-throughput: #0f8a6a;
+  --color-p50: #2a78d6;
+  --color-p95: #d9591c;
+  --color-p99: #a3246f;
+  --color-compared: #7a3fb8;
   --color-failure: #b3261e;
   --color-failure-dark: #8f1d17;
   --color-improvement: #0b6148;
   --color-warning: #8a5a00;
-  --color-baseline: #6f8179;
+  --color-baseline: #6b7c74;
 }
 
 @layer base {

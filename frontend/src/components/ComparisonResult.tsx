@@ -3,6 +3,7 @@ import type { RunComparison, RunDetails } from '../types/run'
 import { hasSameSetup, summarizeComparison } from '../utils/comparison'
 import { ComparedRuns, ComparisonTable } from './ComparisonTable'
 import { ComparisonTimeline } from './ComparisonTimeline'
+import { LatencySpread } from './LatencySpread'
 
 interface ComparisonResultProps {
   comparison: RunComparison
@@ -26,6 +27,12 @@ export function ComparisonResult({ comparison, runs }: ComparisonResultProps) {
       )}
       <ComparisonTable metrics={metrics} />
       <ComparisonTimeline runs={runs} />
+      <LatencySpread
+        runs={[
+          { title: 'Baseline', totals: baseline.totals },
+          { title: 'Compared run', totals: candidate.totals },
+        ]}
+      />
       <ComparedRuns baseline={baseline} candidate={candidate} />
     </div>
   )

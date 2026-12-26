@@ -1,15 +1,17 @@
 import type { MetricsSample, RunDetails } from '../types/run'
 import { toFullSeconds } from '../utils/chart'
-import { formatLatency, formatLatencyTick, formatRate } from '../utils/format'
+import { formatCount, formatLatency, formatLatencyTick, formatRate } from '../utils/format'
 import { LazyStripChart } from './LazyStripChart'
 import type { ChartSeries } from './StripChart'
 
-const THROUGHPUT: ChartSeries[] = [{ name: 'Requests per second', color: 'var(--color-ink)' }]
+const THROUGHPUT: ChartSeries[] = [{ name: 'Requests per second', color: 'var(--color-throughput)', shape: 'area' }]
+
+const FAILURES: ChartSeries[] = [{ name: 'Failed requests', color: 'var(--color-failure)', shape: 'bar' }]
 
 const LATENCY: ChartSeries[] = [
-  { name: 'p50', color: 'var(--color-p50)' },
-  { name: 'p95', color: 'var(--color-p95)' },
-  { name: 'p99', color: 'var(--color-p99)' },
+  { name: 'p50', color: 'var(--color-p50)', shape: 'band' },
+  { name: 'p95', color: 'var(--color-p95)', shape: 'band' },
+  { name: 'p99', color: 'var(--color-p99)', shape: 'band' },
 ]
 
 export function RunTimeline({ run, samples }: RunDetails) {
@@ -19,7 +21,7 @@ export function RunTimeline({ run, samples }: RunDetails) {
 
   return (
     <LazyStripChart
-      label="Throughput and latency in each second"
+      label="Throughput, latency and failures in each second"
       expectedSeconds={run.status === 'RUNNING' ? (run.profile.durationSeconds ?? undefined) : undefined}
       tracks={[
         {
@@ -33,10 +35,22 @@ export function RunTimeline({ run, samples }: RunDetails) {
           title: 'Latency',
           rows: createRows((sample) => [sample.p50Us, sample.p95Us, sample.p99Us]),
           series: LATENCY,
-          isTall: true,
+          height: 'tall',
           formatValue: formatLatency,
           formatAxis: formatLatencyTick,
         },
+        ...(run.totals.errorCount > 0
+          ? [
+              {
+                title: 'Failed requests in each second',
+                rows: createRows((sample) => [sample.errorCount]),
+                series: FAILURES,
+                height: 'short' as const,
+                formatValue: formatCount,
+                formatAxis: formatCount,
+              },
+            ]
+          : []),
       ]}
     />
   )
