@@ -86,3 +86,11 @@ it('reveals a hidden field that has an error', () => {
 
   expect(screen.getByText('Host is not allowed')).toBeVisible()
 })
+
+it('moves focus to the first invalid field', async () => {
+  renderForm()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save and run' }))
+
+  expect(screen.getByLabelText('Name')).toHaveFocus()
+})

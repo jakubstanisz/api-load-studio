@@ -14,6 +14,7 @@ const NOT_FOUND = 404
 export function TestFormPage() {
   const { testId } = useParams()
   const loadTest = useLoadTest(testId)
+  useDocumentTitle(testId ? 'Edit test' : 'New test')
 
   if (!testId) {
     return <TestEditor key="new" />
@@ -44,8 +45,6 @@ function TestEditor({ loadTest }: { loadTest?: LoadTest }) {
   const saveLoadTest = useSaveLoadTest()
   const startRun = useStartRun()
   const [savedId, setSavedId] = useState(loadTest?.id)
-  const title = loadTest ? 'Edit test' : 'New test'
-  useDocumentTitle(title)
 
   const submit = (payload: LoadTestRequest, action: FormAction) => {
     startRun.reset()
@@ -66,7 +65,7 @@ function TestEditor({ loadTest }: { loadTest?: LoadTest }) {
 
   return (
     <div className="space-y-6">
-      <h1>{title}</h1>
+      <h1>{loadTest ? 'Edit test' : 'New test'}</h1>
       <LoadTestForm
         initialValues={loadTest ? toFormValues(loadTest.name, loadTest) : EMPTY_FORM}
         settings={settings.data}

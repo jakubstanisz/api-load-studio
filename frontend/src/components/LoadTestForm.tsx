@@ -1,4 +1,5 @@
-import { useState, type SubmitEvent } from 'react'
+import { useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { ApiError } from '../api/client'
 import type { Settings } from '../types/common'
 import { HTTP_METHODS, type HttpMethod, type LoadTestRequest } from '../types/loadTest'
@@ -42,6 +43,7 @@ export function LoadTestForm({
   error,
   onSubmit,
 }: LoadTestFormProps) {
+  const formRef = useRef<HTMLFormElement>(null)
   const [values, setValues] = useState(initialValues)
   const [clientErrors, setClientErrors] = useState<FormErrors>({})
   const [isRequestOpen, setIsRequestOpen] = useState(initialValues.headers.length > 0 || initialValues.body !== '')
@@ -55,9 +57,11 @@ export function LoadTestForm({
 
   const submit = (action: FormAction) => {
     const validationErrors = validateForm(values, settings?.limits)
-    setClientErrors(validationErrors)
+    flushSync(() => setClientErrors(validationErrors))
     if (Object.keys(validationErrors).length === 0) {
       onSubmit(toRequest(values), action)
+    } else {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     }
   }
 
@@ -83,7 +87,7 @@ export function LoadTestForm({
   const numberProps = (field: NumberField) => ({ ...inputProps(field), inputMode: 'numeric' as const })
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} className="max-w-2xl space-y-6">
       {canFillDemo ? (
         <p>
           Want to try it first?{' '}

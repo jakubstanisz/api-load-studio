@@ -80,7 +80,9 @@ function ComparedRun({ title, run }: { title: string; run: Run }) {
         {describeLoad(run.profile)}, {formatDateTime(run.startedAt)}
       </p>
       {run.status === 'COMPLETED' ? null : (
-        <p className="text-warning">This run was {run.status === 'FAILED' ? 'interrupted by a failure' : 'cancelled'}.</p>
+        <p className="text-warning">
+          {run.status === 'FAILED' ? 'This run was interrupted by a failure.' : 'This run was cancelled.'}
+        </p>
       )}
     </section>
   )

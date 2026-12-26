@@ -21,6 +21,7 @@ const NOT_FOUND = 404
 export function RunPage() {
   const runId = useParams().runId!
   const saved = useRun(runId)
+  useDocumentTitle(saved.data?.run.name ?? 'Run')
 
   if (saved.isPending) {
     return <p className="text-muted">Loading the run…</p>
@@ -52,7 +53,6 @@ function RunReport({ saved }: { saved: RunDetails }) {
   const cancelRun = useCancelRun()
   const deleteRun = useDeleteRun()
   const isCancelling = cancelRun.isPending || cancelRun.isSuccess
-  useDocumentTitle(run.name)
 
   return (
     <article className="space-y-8">
