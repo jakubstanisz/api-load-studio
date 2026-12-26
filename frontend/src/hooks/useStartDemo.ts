@@ -1,16 +1,14 @@
-import { useNavigate } from 'react-router'
+import type { Run } from '../types/run'
 import { DEMO_FORM, isSameTest, toRequest } from '../utils/loadTestForm'
 import { useLoadTests, useSaveLoadTest } from './useLoadTests'
 import { useStartRun } from './useRuns'
 
-export function useStartDemo() {
-  const navigate = useNavigate()
+export function useStartDemo(onStarted: (run: Run) => void) {
   const loadTests = useLoadTests()
   const saveLoadTest = useSaveLoadTest()
   const startRun = useStartRun()
 
-  const run = (loadTestId: string) =>
-    startRun.mutate(loadTestId, { onSuccess: ({ id }) => void navigate(`/runs/${id}`) })
+  const run = (loadTestId: string) => startRun.mutate(loadTestId, { onSuccess: onStarted })
 
   const startDemo = () => {
     const demo = toRequest(DEMO_FORM)

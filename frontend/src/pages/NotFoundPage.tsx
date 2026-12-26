@@ -9,7 +9,7 @@ export function NotFoundPage() {
       <h1>Page not found</h1>
       <p>
         Nothing exists at this address.{' '}
-        <Link to="/" className="link">
+        <Link to="/history" className="link">
           See all runs
         </Link>
       </p>

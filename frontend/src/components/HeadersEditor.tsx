@@ -16,9 +16,9 @@ export function HeadersEditor({ headers, error, onChange }: HeadersEditorProps) 
       <legend className="mb-1 font-semibold">Headers</legend>
       <div className="space-y-3">
         {headers.map((header, index) => (
-          <div key={header.id} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[2fr_3fr_auto]">
+          <div key={header.id} className="grid grid-cols-[1fr_auto] gap-2">
             <input
-              className="field max-sm:col-span-2"
+              className="field col-span-2"
               aria-label={`Header ${index + 1} name`}
               placeholder="Name"
               value={header.name}

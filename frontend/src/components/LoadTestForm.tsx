@@ -87,7 +87,7 @@ export function LoadTestForm({
   const numberProps = (field: NumberField) => ({ ...inputProps(field), inputMode: 'numeric' as const })
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} className="space-y-5">
       {canFillDemo ? (
         <p>
           Want to try it first?{' '}
@@ -140,15 +140,15 @@ export function LoadTestForm({
           id="concurrency"
           label="Virtual users"
           error={errors.concurrency}
-          hint="Each user waits for a response before sending the next request."
+          hint="Each sends one request at a time."
         >
           <input {...numberProps('concurrency')} />
         </FormField>
         <FormField
           id="requestTimeoutMs"
-          label="Request timeout (ms)"
+          label="Timeout (ms)"
           error={errors.requestTimeoutMs}
-          hint="Slower requests count as failed."
+          hint="Slower requests fail."
         >
           <input {...numberProps('requestTimeoutMs')} />
         </FormField>

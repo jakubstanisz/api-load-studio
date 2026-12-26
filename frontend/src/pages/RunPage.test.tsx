@@ -18,7 +18,7 @@ const mockRun = (run: Run, samples = [createSample(1), createSample(2)]) =>
 function renderPage() {
   renderWithProviders(
     <Routes>
-      <Route path="/" element={<p>All runs</p>} />
+      <Route path="/history" element={<p>All runs</p>} />
       <Route path="/runs/:runId" element={<RunPage />} />
     </Routes>,
     '/runs/run-1',
@@ -93,7 +93,7 @@ it('explains why a run could not start', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Run again' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent('The limit of 1 active run(s) has been reached')
-  expect(screen.getByRole('link', { name: 'Show the active run' })).toHaveAttribute('href', '/?status=RUNNING')
+  expect(screen.getByRole('link', { name: 'Show the active run' })).toHaveAttribute('href', '/')
 })
 
 it('deletes the run after confirmation and returns to the list', async () => {

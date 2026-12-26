@@ -9,7 +9,10 @@ class ResizeObserverStub implements ResizeObserver {
   disconnect() {}
 }
 
-beforeAll(() => vi.stubGlobal('ResizeObserver', ResizeObserverStub))
+beforeAll(() => {
+  vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+  Element.prototype.scrollIntoView = () => {}
+})
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 

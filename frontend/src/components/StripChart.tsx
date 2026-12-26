@@ -29,7 +29,7 @@ interface StripChartProps {
   expectedSeconds?: number
 }
 
-const HEIGHTS = { short: 'h-24', medium: 'h-48', tall: 'h-72' }
+const HEIGHTS = { short: 'h-24', medium: 'h-42', tall: 'h-64' }
 const SYNC_ID = 'strip-chart'
 const DASH_PATTERN = '6 4'
 const AXIS_TEXT = { fill: 'var(--color-muted)', fontSize: 14 }

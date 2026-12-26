@@ -8,21 +8,18 @@ interface SpreadRun {
 }
 
 const POINTS = [
-  { key: 'minUs', name: 'Fastest', note: 'the best response', color: '' },
-  { key: 'p50Us', name: 'p50', note: 'half are faster', color: 'bg-p50' },
-  { key: 'p95Us', name: 'p95', note: '1 in 20 is slower', color: 'bg-p95' },
-  { key: 'p99Us', name: 'p99', note: '1 in 100 is slower', color: 'bg-p99' },
-  { key: 'maxUs', name: 'Slowest', note: 'the worst response', color: 'bg-edge' },
+  { key: 'minUs', name: 'Fastest', note: '', color: '' },
+  { key: 'p50Us', name: 'p50', note: 'half faster', color: 'bg-p50' },
+  { key: 'p95Us', name: 'p95', note: '1 in 20 slower', color: 'bg-p95' },
+  { key: 'p99Us', name: 'p99', note: '1 in 100 slower', color: 'bg-p99' },
+  { key: 'maxUs', name: 'Slowest', note: '', color: 'bg-edge' },
 ] as const
 
 const MAX_TICK_LABELS = 5
 
 export function LatencySpread({ runs }: { runs: SpreadRun[] }) {
   const bounds = runs.flatMap(({ totals }) => [totals.minUs, totals.maxUs]).filter((value) => value !== null)
-  if (bounds.length < runs.length * 2) {
-    return null
-  }
-  const scale = createLogScale([Math.min(...bounds), Math.max(...bounds)])
+  const scale = bounds.length > 0 ? createLogScale([Math.min(...bounds), Math.max(...bounds)]) : undefined
 
   return (
     <section className="panel" aria-labelledby="latency-spread">
@@ -34,7 +31,7 @@ export function LatencySpread({ runs }: { runs: SpreadRun[] }) {
           <div key={title ?? 'run'}>
             {title ? <h3 className="mb-2 font-semibold">{title}</h3> : null}
             <Percentiles totals={totals} hasNotes={runs.length === 1} />
-            <SpreadBar totals={totals} scale={scale} />
+            {scale ? <SpreadBar totals={totals} scale={scale} /> : null}
           </div>
         ))}
       </div>
@@ -44,7 +41,7 @@ export function LatencySpread({ runs }: { runs: SpreadRun[] }) {
 
 function Percentiles({ totals, hasNotes }: { totals: MetricsTotals; hasNotes: boolean }) {
   return (
-    <dl className="numeric mb-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
+    <dl className="numeric mb-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
       {POINTS.map(({ key, name, note, color }) => (
         <div key={key}>
           <dt className="flex items-center gap-2">
@@ -52,7 +49,7 @@ function Percentiles({ totals, hasNotes }: { totals: MetricsTotals; hasNotes: bo
             {name}
           </dt>
           <dd className="text-2xl leading-tight font-semibold">{formatLatency(totals[key])}</dd>
-          {hasNotes ? <dd className="text-muted">{note}</dd> : null}
+          {hasNotes && note ? <dd className="text-muted">{note}</dd> : null}
         </div>
       ))}
     </dl>

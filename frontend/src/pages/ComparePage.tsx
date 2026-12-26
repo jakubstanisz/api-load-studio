@@ -66,7 +66,7 @@ function SelectionHint({ hasEnoughRuns }: { hasEnoughRuns: boolean }) {
   ) : (
     <p>
       You need two finished runs to compare.{' '}
-      <Link to="/tests" className="link">
+      <Link to="/" className="link">
         Run a test
       </Link>
     </p>

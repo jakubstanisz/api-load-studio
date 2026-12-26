@@ -19,7 +19,3 @@ export function saveLoadTest(payload: LoadTestRequest, id?: string): Promise<Loa
 export function deleteLoadTest(id: string): Promise<void> {
   return request('DELETE', buildUrl(`/load-tests/${id}`))
 }
-
-export function fetchLoadTest(id: string): Promise<LoadTest> {
-  return request('GET', buildUrl(`/load-tests/${id}`))
-}

@@ -3,8 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { PageErrorBoundary } from './PageErrorBoundary'
 
 const LINKS = [
-  { to: '/', label: 'Runs' },
-  { to: '/tests', label: 'Tests' },
+  { to: '/', label: 'New test' },
+  { to: '/history', label: 'History' },
+  { to: '/compare', label: 'Compare' },
 ]
 
 export function Layout() {
@@ -13,11 +14,11 @@ export function Layout() {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[88rem] items-center gap-x-4 px-4 py-2 sm:gap-x-10 sm:px-6">
+        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:gap-x-10 sm:px-6">
           <Link to="/" className="text-lg font-bold whitespace-nowrap sm:text-xl">
             Load Studio
           </Link>
-          <nav aria-label="Main" className="flex flex-1 items-center gap-x-3 sm:gap-x-6">
+          <nav aria-label="Main" className="flex items-center gap-x-3 sm:gap-x-6">
             {LINKS.map(({ to, label }) => (
               <NavLink
                 key={to}
@@ -28,13 +29,10 @@ export function Layout() {
                 {label}
               </NavLink>
             ))}
-            <Link to="/tests/new" className="btn btn-secondary ml-auto max-sm:px-2.5">
-              New test
-            </Link>
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-[88rem] px-4 pt-8 pb-16 sm:px-6">
+      <main className="mx-auto max-w-[88rem] px-4 pt-6 pb-16 sm:px-6">
         <PageErrorBoundary key={pathname}>
           <Suspense fallback={<p className="text-muted">Loading…</p>}>
             <Outlet />

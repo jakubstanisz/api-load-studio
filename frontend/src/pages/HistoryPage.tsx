@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { DemoIntroduction } from '../components/DemoIntroduction'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Pagination } from '../components/Pagination'
 import { RunList } from '../components/RunList'
@@ -18,7 +17,7 @@ const STATUS_LABELS: Record<RunStatus, string> = {
   FAILED: 'Failed',
 }
 
-export function RunsPage() {
+export function HistoryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const status = RUN_STATUSES.find((candidate) => candidate === searchParams.get('status'))
   const search = searchParams.get('search') ?? ''
@@ -28,7 +27,7 @@ export function RunsPage() {
   const runs = useRuns({ status, search, page }, PAGE_SIZE)
   const isFiltered = Boolean(status || search)
   const hasNoRuns = runs.data?.totalItems === 0 && !isFiltered
-  useDocumentTitle('Runs')
+  useDocumentTitle('History')
 
   const updateParams = (changes: Record<string, string | undefined>) =>
     setSearchParams(
@@ -49,14 +48,19 @@ export function RunsPage() {
   if (hasNoRuns) {
     return (
       <div className="space-y-8">
-        <h1>Runs</h1>
-        <DemoIntroduction title="Nothing has been measured yet" />
+        <h1>History</h1>
+        <p>
+          Nothing has been measured yet.{' '}
+          <Link to="/" className="link">
+            Run a test
+          </Link>
+        </p>
       </div>
     )
   }
   return (
     <div className="space-y-6">
-      <h1>Runs</h1>
+      <h1>History</h1>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <SearchField key={resetCount} value={search} onSearch={(text) => updateParams({ search: text })} />
         <label className="w-full font-semibold sm:w-44">
@@ -81,7 +85,7 @@ export function RunsPage() {
       {runs.data?.items.length === 0 ? (
         <p>
           No runs match these filters.{' '}
-          <Link to="/" className="link" onClick={() => setResetCount((count) => count + 1)}>
+          <Link to="/history" className="link" onClick={() => setResetCount((count) => count + 1)}>
             Show all runs
           </Link>
         </p>

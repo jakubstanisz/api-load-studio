@@ -10,34 +10,31 @@ beforeEach(() =>
   server.use(
     http.get('*/api/runs', () => HttpResponse.json(page([createRun()]))),
     http.get('*/api/load-tests', () => HttpResponse.json(page([loadTest]))),
+    http.get('*/api/settings', () => HttpResponse.json({ allowedTargetHosts: ['localhost'] })),
     http.get('*/api/runs/run-1', () => HttpResponse.json({ run: createRun(), samples: [] })),
   ),
 )
 
-it('marks the current page in the navigation', async () => {
+it('opens on the test form with the charts of the latest run', async () => {
   renderWithProviders(<App />, '/')
 
-  expect(screen.getByRole('link', { name: 'Runs' })).toHaveAttribute('aria-current', 'page')
-  expect(screen.getByRole('link', { name: 'Tests' })).not.toHaveAttribute('aria-current')
-  expect(await screen.findByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/runs/run-1')
+  expect(screen.getByRole('heading', { level: 1, name: 'New test' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 2, name: 'Orders' })).toBeInTheDocument()
+  expect(await screen.findByRole('figure')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'New test' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'History' })).not.toHaveAttribute('aria-current')
 })
 
-it('keeps old history links working with their filters', async () => {
+it('opens the history with its filters', async () => {
   renderWithProviders(<App />, '/history?status=FAILED')
 
-  expect(await screen.findByRole('heading', { name: 'Runs' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'History' })).toBeInTheDocument()
   expect(screen.getByLabelText('Status')).toHaveValue('FAILED')
-})
-
-it('keeps old links to a live run working', async () => {
-  renderWithProviders(<App />, '/?run=run-1')
-
-  expect(await screen.findByRole('heading', { name: 'Orders' })).toBeInTheDocument()
 })
 
 it('offers a way back from an unknown address', () => {
   renderWithProviders(<App />, '/unknown')
 
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'See all runs' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'See all runs' })).toHaveAttribute('href', '/history')
 })

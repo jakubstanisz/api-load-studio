@@ -9,7 +9,7 @@ export function StartRunError({ error }: { error: Error }) {
   return (
     <ErrorMessage error={error}>
       {isLimitReached ? (
-        <Link to="/?status=RUNNING" className="link">
+        <Link to="/" className="link">
           Show the active run
         </Link>
       ) : null}

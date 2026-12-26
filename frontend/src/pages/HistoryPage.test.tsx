@@ -3,13 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { useLocation } from 'react-router'
 import { expect, it, vi } from 'vitest'
-import { createRun, loadTest, page } from '../test/fixtures'
+import { createRun, page } from '../test/fixtures'
 import { renderWithProviders } from '../test/render'
 import { server } from '../test/server'
-import type { LoadTest } from '../types/loadTest'
 import type { Run } from '../types/run'
-import { DEMO_FORM, toRequest } from '../utils/loadTestForm'
-import { RunsPage } from './RunsPage'
+import { HistoryPage } from './HistoryPage'
 
 const older = createRun({ id: 'older', name: 'Older', startedAt: '2026-01-01T10:00:00Z' })
 const newer = createRun({ id: 'newer', name: 'Newer', startedAt: '2026-01-02T10:00:00Z' })
@@ -31,10 +29,10 @@ function CurrentLocation() {
   return <output>{pathname + search}</output>
 }
 
-function renderPage(path = '/') {
+function renderPage(path = '/history') {
   renderWithProviders(
     <>
-      <RunsPage />
+      <HistoryPage />
       <CurrentLocation />
     </>,
     path,
@@ -56,7 +54,7 @@ it('lists runs with their results and protects active ones', async () => {
 
 it('searches after typing stops and filters by status', async () => {
   const requested = mockRuns([newer])
-  renderPage('/?page=3')
+  renderPage('/history?page=3')
   await screen.findByText('Newer')
 
   await userEvent.type(screen.getByLabelText('Search'), 'orders')
@@ -83,7 +81,7 @@ it('opens the comparison with the older run as the baseline', async () => {
 
 it('explains empty results and clears the filters', async () => {
   mockRuns([])
-  renderPage('/?status=FAILED&search=orders')
+  renderPage('/history?status=FAILED&search=orders')
 
   expect(await screen.findByText(/No runs match these filters/)).toBeInTheDocument()
   mockRuns([newer])
@@ -103,48 +101,9 @@ it('moves between pages', async () => {
   expect(await screen.findByText(/Page 2 of 3/)).toBeInTheDocument()
 })
 
-const started = vi.fn<(loadTestId: unknown) => void>()
-
-function mockDemo(savedTests: LoadTest[]) {
-  const saved = vi.fn<(payload: unknown) => void>()
+it('points to the first test when nothing was measured', async () => {
   mockRuns([])
-  server.use(
-    http.get('*/api/load-tests', () => HttpResponse.json(page(savedTests))),
-    http.post('*/api/load-tests', async ({ request }) => {
-      saved(await request.json())
-      return HttpResponse.json(loadTest, { status: 201 })
-    }),
-    http.post('*/api/load-tests/:id/runs', ({ params }) => {
-      started(params.id)
-      return HttpResponse.json(active, { status: 201 })
-    }),
-  )
-  return saved
-}
-
-async function runDemo() {
-  const button = await screen.findByRole('button', { name: 'Run the demo' })
-  await waitFor(() => expect(button).toBeEnabled())
-  await userEvent.click(button)
-  expect(await screen.findByText('/runs/active')).toBeInTheDocument()
-}
-
-it('saves the demo before its first run', async () => {
-  const saved = mockDemo([])
   renderPage()
 
-  await runDemo()
-
-  expect(saved).toHaveBeenCalledExactlyOnceWith(toRequest(DEMO_FORM))
-  expect(started).toHaveBeenCalledWith(loadTest.id)
-})
-
-it('runs a saved demo without saving a copy', async () => {
-  const saved = mockDemo([{ ...loadTest, ...toRequest(DEMO_FORM), id: 'saved-demo' }])
-  renderPage()
-
-  await runDemo()
-
-  expect(saved).not.toHaveBeenCalled()
-  expect(started).toHaveBeenCalledWith('saved-demo')
+  expect(await screen.findByRole('link', { name: 'Run a test' })).toHaveAttribute('href', '/')
 })

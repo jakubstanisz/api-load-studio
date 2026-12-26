@@ -30,8 +30,9 @@ it('names both runs in a comparison', () => {
   ])
 })
 
-it('is left out before the first response', () => {
-  const { container } = render(<LatencySpread runs={[{ totals: { ...totals, minUs: null, maxUs: null } }]} />)
+it('keeps its place before the first response', () => {
+  const waiting = { ...totals, minUs: null, p50Us: null, p95Us: null, p99Us: null, maxUs: null }
+  render(<LatencySpread runs={[{ totals: waiting }]} />)
 
-  expect(container).toBeEmptyDOMElement()
+  expect(value('p50').getByText('–')).toBeInTheDocument()
 })
