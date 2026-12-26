@@ -11,24 +11,24 @@ afterEach(() => {
   localStorage.clear()
 })
 
-it('switches to the light theme and back, remembering the choice', async () => {
+it('switches to the dark theme and back, remembering the choice', async () => {
   render(<ThemeToggle />)
-
-  await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }))
-  expect(root.dataset.theme).toBe('light')
-  expect(localStorage.getItem('theme')).toBe('light')
 
   await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
   expect(root.dataset.theme).toBe('dark')
   expect(localStorage.getItem('theme')).toBe('dark')
+
+  await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+  expect(root.dataset.theme).toBe('light')
+  expect(localStorage.getItem('theme')).toBe('light')
 })
 
 it('starts from the theme already set on the page', () => {
-  root.dataset.theme = 'light'
+  root.dataset.theme = 'dark'
 
   render(<ThemeToggle />)
 
-  expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument()
 })
 
 it('still switches when the browser blocks storage', async () => {
@@ -37,7 +37,7 @@ it('still switches when the browser blocks storage', async () => {
   })
   render(<ThemeToggle />)
 
-  await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
 
-  expect(root.dataset.theme).toBe('light')
+  expect(root.dataset.theme).toBe('dark')
 })

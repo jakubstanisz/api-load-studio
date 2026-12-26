@@ -32,7 +32,7 @@
 | **Run history** | Every run with search and filters, on desktop and phone |
 | **Comparison** | What changed between two runs, in plain sentences, a table and one shared chart |
 | **Export** | CSV with one row per second, or JSON with the complete result |
-| **Dark and light theme** | One button in the header switches the theme, and the browser remembers it |
+| **Light and dark theme** | Light by default. One button in the header switches the theme, and the browser remembers it |
 | **Built-in demo** | An endpoint with adjustable latency and errors, so you need no other service |
 
 ## Under the hood
