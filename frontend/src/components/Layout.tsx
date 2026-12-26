@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { PageErrorBoundary } from './PageErrorBoundary'
+import { ThemeToggle } from './ThemeToggle'
 
 const LINKS = [
   { to: '/', label: 'New test' },
@@ -18,18 +19,21 @@ export function Layout() {
           <Link to="/" className="text-lg font-bold whitespace-nowrap sm:text-xl">
             Load Studio
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-x-3 sm:gap-x-6">
-            {LINKS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end
-                className="border-b-2 border-transparent py-1.5 text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="flex items-center gap-x-2 sm:gap-x-5">
+            <nav aria-label="Main" className="flex items-center gap-x-3 sm:gap-x-6">
+              {LINKS.map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end
+                  className="border-b-2 border-transparent py-1.5 text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-[88rem] px-4 pt-6 pb-16 sm:px-6">
