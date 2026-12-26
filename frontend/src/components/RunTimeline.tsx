@@ -22,6 +22,7 @@ export function RunTimeline({ run, samples }: RunDetails) {
   return (
     <LazyStripChart
       label="Throughput, latency and failures in each second"
+      isLive={run.status === 'RUNNING'}
       expectedSeconds={run.status === 'RUNNING' ? (run.profile.durationSeconds ?? undefined) : undefined}
       tracks={[
         {

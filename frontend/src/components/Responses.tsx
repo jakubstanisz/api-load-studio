@@ -24,7 +24,7 @@ export function Responses({ totals }: { totals: MetricsTotals }) {
               </div>
               <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-raised">
                 <div
-                  className={`h-full min-w-2 rounded-full ${isFailure ? 'bg-failure' : 'bg-good'}`}
+                  className={`h-full min-w-2 origin-left rounded-full motion-safe:animate-grow motion-safe:transition-[width] motion-safe:duration-700 ${isFailure ? 'bg-failure' : 'bg-good'}`}
                   style={{ width: `${(count / total) * 100}%` }}
                 />
               </div>

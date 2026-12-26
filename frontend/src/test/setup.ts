@@ -11,6 +11,7 @@ class ResizeObserverStub implements ResizeObserver {
 
 beforeAll(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
   Element.prototype.scrollIntoView = () => {}
 })
 

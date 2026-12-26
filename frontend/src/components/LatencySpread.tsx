@@ -1,6 +1,7 @@
 import type { MetricsTotals } from '../types/run'
-import { formatLatency, formatLatencyTick } from '../utils/format'
+import { formatLatency, formatLatencyTick, MISSING_VALUE } from '../utils/format'
 import { createLogScale, type LogScale } from '../utils/logScale'
+import { AnimatedNumber } from './AnimatedNumber'
 
 interface SpreadRun {
   title?: string
@@ -48,12 +49,16 @@ function Percentiles({ totals, hasNotes }: { totals: MetricsTotals; hasNotes: bo
             {color ? <span aria-hidden className={`size-3 rounded-xs ${color}`} /> : null}
             {name}
           </dt>
-          <dd className="text-2xl leading-tight font-semibold">{formatLatency(totals[key])}</dd>
+          <dd className="text-2xl leading-tight font-semibold"><Latency value={totals[key]} /></dd>
           {hasNotes && note ? <dd className="text-muted">{note}</dd> : null}
         </div>
       ))}
     </dl>
   )
+}
+
+function Latency({ value }: { value: number | null }) {
+  return value === null ? MISSING_VALUE : <AnimatedNumber value={value} format={formatLatency} />
 }
 
 function SpreadBar({ totals, scale }: { totals: MetricsTotals; scale: LogScale }) {
@@ -89,7 +94,7 @@ function SpreadBar({ totals, scale }: { totals: MetricsTotals; scale: LogScale }
         return (
           <div
             key={key}
-            className={`absolute top-1 h-7 min-w-1 border-r-2 border-panel transition-all duration-500 motion-reduce:transition-none ${color}`}
+            className={`absolute top-1 h-7 min-w-1 border-r-2 border-panel origin-left motion-safe:animate-grow motion-safe:transition-[left,width] motion-safe:duration-700 ${color}`}
             style={{ left: `${start}%`, width: `${scale.position(to) - start}%` }}
           />
         )

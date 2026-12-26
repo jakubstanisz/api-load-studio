@@ -1,6 +1,7 @@
-import { Fragment } from 'react'
+import { Fragment, useId, type CSSProperties } from 'react'
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { createTimeAxis, createValueAxis, type ChartAxis } from '../utils/chart'
+import { ChartReveal } from './ChartReveal'
 
 export interface ChartSeries {
   name: string
@@ -27,6 +28,7 @@ interface StripChartProps {
   label: string
   tracks: ChartTrack[]
   expectedSeconds?: number
+  isLive?: boolean
 }
 
 const HEIGHTS = { short: 'h-24', medium: 'h-42', tall: 'h-64' }
@@ -34,14 +36,14 @@ const SYNC_ID = 'strip-chart'
 const DASH_PATTERN = '6 4'
 const AXIS_TEXT = { fill: 'var(--color-muted)', fontSize: 14 }
 
-export function StripChart({ label, tracks, expectedSeconds = 0 }: StripChartProps) {
+export function StripChart({ label, tracks, expectedSeconds = 0, isLive = false }: StripChartProps) {
   const lastSecond = Math.max(expectedSeconds, ...tracks.map(({ rows }) => rows.at(-1)?.seconds ?? 0))
   const timeAxis = createTimeAxis(lastSecond)
 
   return (
     <figure aria-label={label} className="rounded-lg bg-panel pt-4 pb-2">
       {tracks.map((track, index) => (
-        <Track key={track.title} track={track} timeAxis={timeAxis} hasTimeLabels={index === tracks.length - 1} />
+        <Track key={track.title} track={track} timeAxis={timeAxis} isLive={isLive} hasTimeLabels={index === tracks.length - 1} />
       ))}
     </figure>
   )
@@ -50,11 +52,14 @@ export function StripChart({ label, tracks, expectedSeconds = 0 }: StripChartPro
 interface TrackProps {
   track: ChartTrack
   timeAxis: ChartAxis
+  isLive: boolean
   hasTimeLabels: boolean
 }
 
-function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
+function Track({ track, timeAxis, isLive, hasTimeLabels }: TrackProps) {
   const { title, rows, series, height = 'medium', formatValue, formatAxis } = track
+  const revealId = useId()
+  const progress = (rows.at(-1)?.seconds ?? 0) / timeAxis.max
   const highest = Math.max(0, ...rows.flatMap(({ values }) => values.map((value) => value ?? 0)))
   const valueAxis = height === 'short' ? { ticks: [0, Math.max(highest, 1)], max: Math.max(highest, 1) } : createValueAxis(highest)
 
@@ -64,7 +69,10 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
         <h2 className="text-base font-semibold">{title}</h2>
         {series.length > 1 ? <Legend series={series} /> : null}
       </div>
-      <div className={HEIGHTS[height]}>
+      <div
+        className={`chart-track ${HEIGHTS[height]}`}
+        style={{ '--chart-clip': `url(#${revealId})` } as CSSProperties}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={rows}
@@ -111,6 +119,7 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
               labelFormatter={(seconds) => `At ${Number(seconds).toFixed(0)} s`}
               formatter={(value) => formatValue(Number(value))}
             />
+            <ChartReveal id={revealId} progress={progress} isLive={isLive} />
             {series.map((item, index) => renderSeries(item, index, rows.length === 1))}
           </ComposedChart>
         </ResponsiveContainer>

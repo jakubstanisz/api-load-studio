@@ -67,8 +67,8 @@ function PairedBars({ baseline, candidate }: Pick<MetricComparison, 'baseline' |
 
   return (
     <div className="space-y-0.5">
-      <div className="h-2.5 rounded-r-sm bg-baseline" style={{ width: width(baseline) }} />
-      <div className="h-2.5 rounded-r-sm bg-compared" style={{ width: width(candidate) }} />
+      <div className="h-2.5 origin-left rounded-r-sm bg-baseline motion-safe:animate-grow" style={{ width: width(baseline) }} />
+      <div className="h-2.5 origin-left rounded-r-sm bg-compared motion-safe:animate-grow" style={{ width: width(candidate) }} />
     </div>
   )
 }

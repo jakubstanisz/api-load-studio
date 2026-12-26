@@ -17,6 +17,9 @@ export function RunHeading({ run, level: Heading, actions }: RunHeadingProps) {
           {run.profile.httpMethod} {run.profile.targetUrl}
         </p>
         <p className="numeric text-muted">
+          {run.status === 'RUNNING' ? (
+            <span aria-hidden className="mr-2 inline-block size-2.5 rounded-full bg-good motion-safe:animate-pulse" />
+          ) : null}
           {describeLoad(run.profile)}. {describeProgress(run)}.
         </p>
         {run.failureReason ? <p className="mt-1 text-failure">{run.failureReason}</p> : null}
