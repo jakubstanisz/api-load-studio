@@ -10,7 +10,7 @@ export function Pagination({ page, totalPages, totalItems, onChange }: Paginatio
     return null
   }
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-4 text-sm">
+    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
       <p className="numeric text-muted">
         Page {page + 1} of {totalPages}, {totalItems} runs
       </p>

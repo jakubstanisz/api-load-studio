@@ -4,11 +4,15 @@ import { cancelRun, compareRuns, deleteRun, fetchRun, fetchRuns, startRun } from
 import type { RunFilters } from '../types/run'
 import { queryKeys } from './queryKeys'
 
+const ACTIVE_RUN_REFRESH_MS = 2_000
+
 export function useRuns(filters: RunFilters, size: number) {
   return useQuery({
     queryKey: queryKeys.runList(filters, size),
     queryFn: () => fetchRuns(filters, size),
     placeholderData: keepPreviousData,
+    refetchInterval: ({ state }) =>
+      state.data?.items.some((run) => run.status === 'RUNNING') ? ACTIVE_RUN_REFRESH_MS : false,
   })
 }
 

@@ -1,13 +1,18 @@
 import { Link } from 'react-router'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export function NotFoundPage() {
+  useDocumentTitle('Page not found')
+
   return (
-    <section className="max-w-prose">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="mt-2 text-muted">Check the address, or start from the test form.</p>
-      <Link to="/" className="btn btn-primary mt-4">
-        Go to New test
-      </Link>
+    <section className="max-w-prose space-y-3">
+      <h1>Page not found</h1>
+      <p>
+        Nothing exists at this address.{' '}
+        <Link to="/" className="link">
+          See all runs
+        </Link>
+      </p>
     </section>
   )
 }
