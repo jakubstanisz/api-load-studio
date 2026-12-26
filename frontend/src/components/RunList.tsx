@@ -19,7 +19,7 @@ interface RunListProps {
 const MAX_SELECTED = 2
 
 const UNUSUAL_STATUSES: Partial<Record<RunStatus, { label: string; className: string }>> = {
-  RUNNING: { label: 'Running now', className: 'text-action' },
+  RUNNING: { label: 'Running now', className: 'text-accent' },
   CANCELLED: { label: 'Cancelled', className: 'text-warning' },
   FAILED: { label: 'Failed', className: 'text-failure' },
 }
@@ -85,12 +85,12 @@ function RunRow({ run, isSelected, isSelectionFull, onToggle }: RunRowProps) {
   const show = (value: string) => (isRunning ? MISSING_VALUE : value)
 
   return (
-    <tr className={`border-t border-line align-baseline [&>td]:py-3 ${isSelected ? 'bg-paper' : ''}`}>
+    <tr className={`border-t border-line align-baseline [&>td]:py-3 ${isSelected ? 'bg-raised' : ''}`}>
       <td className="pr-3 text-left">
         <label className="-m-2 inline-flex p-2">
           <input
             type="checkbox"
-            className="size-4.5 translate-y-0.5 accent-action"
+            className="size-4.5 translate-y-0.5 accent-accent"
             aria-label={`Select ${run.name} from ${startedAt} to compare`}
             checked={isSelected}
             disabled={isRunning || (!isSelected && isSelectionFull)}

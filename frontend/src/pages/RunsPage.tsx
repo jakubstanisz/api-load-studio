@@ -88,7 +88,9 @@ export function RunsPage() {
       ) : null}
       {runs.data && runs.data.items.length > 0 ? (
         <>
-          <RunList runs={runs.data.items} selectedIds={selectedRuns.map(({ id }) => id)} onToggle={toggle} />
+          <div className="panel">
+            <RunList runs={runs.data.items} selectedIds={selectedRuns.map(({ id }) => id)} onToggle={toggle} />
+          </div>
           <Pagination
             page={page}
             totalPages={runs.data.totalPages}

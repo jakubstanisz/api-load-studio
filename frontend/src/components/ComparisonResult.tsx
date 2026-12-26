@@ -15,7 +15,7 @@ export function ComparisonResult({ comparison, runs }: ComparisonResultProps) {
   const [headline, ...details] = summarizeComparison(metrics)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="numeric max-w-3xl space-y-3">
         <p className="text-2xl leading-snug font-semibold text-pretty sm:text-[1.75rem]">{headline}</p>
         {details.length > 0 ? <p className="text-lg">{details.join(' ')}</p> : null}

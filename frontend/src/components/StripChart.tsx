@@ -39,7 +39,7 @@ export function StripChart({ label, tracks, expectedSeconds = 0 }: StripChartPro
   const timeAxis = createTimeAxis(lastSecond)
 
   return (
-    <figure aria-label={label} className="bg-paper pt-4 pb-2 max-sm:-mx-4">
+    <figure aria-label={label} className="rounded-lg bg-panel pt-4 pb-2">
       {tracks.map((track, index) => (
         <Track key={track.title} track={track} timeAxis={timeAxis} hasTimeLabels={index === tracks.length - 1} />
       ))}
@@ -100,9 +100,9 @@ function Track({ track, timeAxis, hasTimeLabels }: TrackProps) {
               isAnimationActive={false}
               cursor={{ stroke: 'var(--color-ink)', strokeWidth: 1 }}
               contentStyle={{
-                backgroundColor: 'var(--color-page)',
+                backgroundColor: 'var(--color-raised)',
                 border: '1px solid var(--color-edge)',
-                borderRadius: 3,
+                borderRadius: 6,
                 padding: '6px 10px',
                 fontSize: 15,
               }}
@@ -134,7 +134,7 @@ function renderSeries({ name, color, isDashed, shape = 'line' }: ChartSeries, in
     strokeWidth: 2.5,
     strokeDasharray: isDashed ? DASH_PATTERN : undefined,
     dot: hasSinglePoint,
-    activeDot: { r: 5, fill: color, stroke: 'var(--color-page)', strokeWidth: 2 },
+    activeDot: { r: 5, fill: color, stroke: 'var(--color-panel)', strokeWidth: 2 },
     type: 'monotone' as const,
   }
   if (shape === 'area') {

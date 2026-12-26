@@ -14,11 +14,11 @@ const COLUMNS: { label: string; render: (sample: MetricsSample) => string }[] = 
 
 export function SamplesTable({ samples }: { samples: MetricsSample[] }) {
   return (
-    <details>
+    <details className="panel">
       <summary className="w-fit text-xl font-semibold">Values for each second</summary>
       <div className="mt-3 max-h-112 overflow-auto" role="region" aria-label="Values for each second" tabIndex={0}>
         <table className="numeric w-full text-right">
-          <thead className="sticky top-0 bg-page">
+          <thead className="sticky top-0 bg-panel">
             <tr>
               {COLUMNS.map(({ label }) => (
                 <th key={label} scope="col" className="px-3 py-2 font-semibold first:pl-0 first:text-left">

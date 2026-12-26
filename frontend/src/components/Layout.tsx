@@ -13,7 +13,7 @@ export function Layout() {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-4 py-2 sm:gap-x-10 sm:px-6">
+        <div className="mx-auto flex max-w-[88rem] items-center gap-x-4 px-4 py-2 sm:gap-x-10 sm:px-6">
           <Link to="/" className="text-lg font-bold whitespace-nowrap sm:text-xl">
             Load Studio
           </Link>
@@ -23,7 +23,7 @@ export function Layout() {
                 key={to}
                 to={to}
                 end
-                className="border-b-2 border-transparent py-1.5 text-muted hover:text-ink aria-[current=page]:border-action aria-[current=page]:text-ink"
+                className="border-b-2 border-transparent py-1.5 text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
               >
                 {label}
               </NavLink>
@@ -34,7 +34,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+      <main className="mx-auto max-w-[88rem] px-4 pt-8 pb-16 sm:px-6">
         <PageErrorBoundary key={pathname}>
           <Suspense fallback={<p className="text-muted">Loading…</p>}>
             <Outlet />

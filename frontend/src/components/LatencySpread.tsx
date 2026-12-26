@@ -25,7 +25,7 @@ export function LatencySpread({ runs }: { runs: SpreadRun[] }) {
   const scale = createLogScale([Math.min(...bounds), Math.max(...bounds)])
 
   return (
-    <section aria-labelledby="latency-spread">
+    <section className="panel" aria-labelledby="latency-spread">
       <h2 id="latency-spread" className="mb-4">
         How response times spread
       </h2>
@@ -63,13 +63,13 @@ function SpreadBar({ totals, scale }: { totals: MetricsTotals; scale: LogScale }
   const labelStep = Math.ceil(scale.ticks.length / MAX_TICK_LABELS)
 
   return (
-    <div aria-hidden className="relative h-20 bg-paper">
+    <div aria-hidden className="relative h-18">
       {scale.ticks.map((tick, index) => {
         const isLast = index === scale.ticks.length - 1
         return (
           <div
             key={tick}
-            className={`absolute inset-y-0 border-grid ${isLast ? 'border-r' : 'border-l'}`}
+            className={`absolute inset-y-0 border-line ${isLast ? 'border-r' : 'border-l'}`}
             style={isLast ? { right: 0 } : { left: `${scale.position(tick)}%` }}
           >
             {index % labelStep === 0 ? (
@@ -92,7 +92,7 @@ function SpreadBar({ totals, scale }: { totals: MetricsTotals; scale: LogScale }
         return (
           <div
             key={key}
-            className={`absolute top-3 h-8 min-w-1 border-r-2 border-paper transition-all duration-500 motion-reduce:transition-none ${color}`}
+            className={`absolute top-1 h-7 min-w-1 border-r-2 border-panel transition-all duration-500 motion-reduce:transition-none ${color}`}
             style={{ left: `${start}%`, width: `${scale.position(to) - start}%` }}
           />
         )

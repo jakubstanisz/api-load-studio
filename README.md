@@ -8,11 +8,11 @@
 
 <p>
   <a href="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/jakubstanisz/api-load-studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-0b6148">
-  <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4-0b6148">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-0b6148">
-  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-0b6148">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-0b6148"></a>
+  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-2370cd">
+  <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4-2370cd">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-2370cd">
+  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-2370cd">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-2370cd"></a>
 </p>
 
 [Quick start](#quick-start) | [Screenshots](#screenshots) | [Architecture](#architecture) | [Configuration](#configuration) | [Development](#development)

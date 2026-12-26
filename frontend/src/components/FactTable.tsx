@@ -7,7 +7,7 @@ export interface Fact {
 
 export function FactTable({ title, facts, children }: { title: string; facts: Fact[]; children?: ReactNode }) {
   return (
-    <section className="min-w-0">
+    <section className="panel min-w-0">
       <h2 className="mb-2">{title}</h2>
       {facts.length > 0 ? (
         <table className="numeric w-full">

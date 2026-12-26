@@ -7,7 +7,7 @@ export function Responses({ totals }: { totals: MetricsTotals }) {
   const total = outcomes.reduce((sum, { count }) => sum + count, 0)
 
   return (
-    <section className="min-w-0">
+    <section className="panel min-w-0">
       <h2 className="mb-2">Responses</h2>
       {total === 0 ? (
         <p className="text-muted">No responses yet.</p>
@@ -22,9 +22,9 @@ export function Responses({ totals }: { totals: MetricsTotals }) {
                   <span className="ml-3 inline-block w-16 text-right text-muted">{formatPercent(count / total)}</span>
                 </span>
               </div>
-              <div aria-hidden className="mt-1.5 h-3 bg-paper">
+              <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-raised">
                 <div
-                  className={`h-full min-w-1 rounded-r-sm ${isFailure ? 'bg-failure' : 'bg-throughput'}`}
+                  className={`h-full min-w-2 rounded-full ${isFailure ? 'bg-failure' : 'bg-good'}`}
                   style={{ width: `${(count / total) * 100}%` }}
                 />
               </div>

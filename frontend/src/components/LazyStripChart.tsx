@@ -12,5 +12,5 @@ export function LazyStripChart(props: ComponentProps<typeof StripChart>) {
 }
 
 export function ChartPlaceholder() {
-  return <p className="h-128 bg-paper p-4 text-muted max-sm:-mx-4">Loading the chart…</p>
+  return <p className="panel h-128 text-muted">Loading the chart…</p>
 }

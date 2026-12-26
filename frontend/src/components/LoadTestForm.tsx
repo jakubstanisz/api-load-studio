@@ -162,7 +162,7 @@ export function LoadTestForm({
               <input
                 type="radio"
                 name="limitMode"
-                className="size-4.5 accent-action"
+                className="size-4.5 accent-accent"
                 checked={values.limitMode === value}
                 onChange={() => update({ limitMode: value })}
               />

@@ -8,7 +8,7 @@ export function RunFacts({ run }: { run: Run }) {
   const headers = Object.entries(profile.headers)
 
   return (
-    <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <Responses totals={totals} />
       <FactTable
         title="Test setup"
@@ -24,7 +24,7 @@ export function RunFacts({ run }: { run: Run }) {
         {profile.body ? (
           <details className="border-t border-line py-1.5">
             <summary>Request body</summary>
-            <pre className="mt-2 max-h-64 overflow-auto bg-paper p-3 text-sm whitespace-pre-wrap">{profile.body}</pre>
+            <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-page p-3 text-sm whitespace-pre-wrap">{profile.body}</pre>
           </details>
         ) : null}
       </FactTable>
