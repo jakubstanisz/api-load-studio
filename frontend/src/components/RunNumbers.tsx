@@ -7,10 +7,10 @@ export function RunNumbers({ totals }: { totals: MetricsTotals }) {
   const failedShare = errorRate(totals)
 
   return (
-    <dl className="panel numeric grid grid-cols-2 content-start gap-x-6 gap-y-4">
-      <div className="col-span-2">
+    <dl className="panel numeric grid grid-cols-2 content-start sm:max-xl:grid-cols-3 gap-x-6 gap-y-4">
+      <div className="col-span-2 sm:max-xl:col-span-1">
         <dt>Requests per second</dt>
-        <dd className="text-5xl leading-tight font-semibold"><AnimatedNumber value={rps} format={formatRate} /></dd>
+        <dd className="text-5xl leading-tight sm:max-xl:text-4xl font-semibold"><AnimatedNumber value={rps} format={formatRate} /></dd>
       </div>
       <div>
         <dt>Requests</dt>

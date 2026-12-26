@@ -8,7 +8,7 @@ interface ErrorMessageProps {
 
 export function ErrorMessage({ error, onRetry, children }: ErrorMessageProps) {
   return (
-    <div role="alert" className="border-l-4 border-failure bg-[#fcf1f0] px-4 py-3">
+    <div role="alert" className="rounded-md border-l-4 border-failure bg-failure/12 px-4 py-3">
       <p>{error.message}</p>
       {children}
       {onRetry ? (
